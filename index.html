@@ -1810,7 +1810,7 @@ function drawGenFace(x,seed,S){const R=srand(seed);for(let i=0;i<5;i++)R();const
   if(hair==='side'){for(const s of[-1,1])line([[cx+s*rx*.92,cy-ry*.5],[cx+s*(rx+r(2,5)),cy+r(2,10)],[cx+s*(rx+r(1,4)),cy+ry*r(.5,.8)]],2)}
   // face
   x.fillStyle='#fbf5e6';x.beginPath();for(let i=0;i<=48;i++){const[a,b]=fr(i/48);i?x.lineTo(a,b):x.moveTo(a,b)}x.fill();
-  if(P(.5)){for(const s of[-1,1]){const ey=cy+r(-3,3);curve(t=>[cx+s*(rx+2.2*Math.sin(t*Math.PI)),ey-5+t*10],6,1.9)}}
+  x.globalAlpha=0;if(P(.5)){for(const s of[-1,1]){const ey=cy+r(-3,3);curve(t=>[cx+s*(rx+2.2*Math.sin(t*Math.PI)),ey-5+t*10],6,1.9)}}x.globalAlpha=1;
   curve(fr,48,2.6,true);
   if(hair==='spikes'){const n=ch([3,4,5]);for(let i=0;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*r(.28,.36),[bx,by]=fr((a/(Math.PI*2)+1)%1);line([[bx,by],[bx+Math.cos(a)*r(7,11),by+Math.sin(a)*r(7,11)]],2.2)}}
   if(hair==='tuft'){const b=top+.5;curve(t=>{const a=t*5.2;return[cx+Math.sin(a)*(1+t*5),b-t*9-Math.cos(a)*(1+t*3)]},18,2)}
