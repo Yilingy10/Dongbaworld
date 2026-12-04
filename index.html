@@ -361,7 +361,7 @@ body[data-lang="zh"] .vcgo{font:700 16px "Noto Sans SC",sans-serif}
 .dme .vrm{width:auto!important;height:auto!important;border-radius:3px!important;padding:4px 8px!important;font:500 11px var(--body)!important;color:rgba(110,60,40,.85)!important;background:transparent!important;text-decoration:underline;margin-left:6px}
 #encFaces{position:fixed;inset:0;pointer-events:none;z-index:2}#encFaces canvas{position:absolute;left:0;top:0;transform-origin:50% 50%;opacity:0;transition:opacity .35s;filter:drop-shadow(0 2px 4px rgba(40,30,15,.2))}#encFaces canvas.on{opacity:1}
 #mirrorMe{display:flex;align-items:center;gap:6px;margin-top:4px}#mirrorMe .vface{width:30px;height:30px}#mirrorMe .vface::after{border-width:1.6px}#mirrorMe span{font:600 13px var(--body);color:var(--ink);text-shadow:0 0 5px rgba(255,250,235,.95),0 0 2px #fff}
-#card .vhead{display:flex;align-items:center;gap:12px;margin:4px 0 2px}#card .vfig{height:112px;width:96px;flex:none}#card .vhead .vface{width:58px;height:58px}
+#card .vhead{display:flex;align-items:center;gap:12px;margin:4px 0 2px}#card .vfig{height:112px;width:96px;flex:none}#card .vfig.full{height:150px;width:114px;object-fit:contain;margin:-6px 0 -4px}#card .vhead .vface{width:58px;height:58px}
 /* ---------- touch / phone ---------- */
 @media (max-height:520px){#study .spaper{width:min(440px,100%,max(250px,calc(100vh - 70px)))}#study .sgrid{max-height:none}}
 @media (max-width:600px){#stars .sbody{flex-direction:column}#stars .sinfo{width:auto!important;max-height:30vh}#stars .scopewrap{min-height:300px}}
@@ -1428,13 +1428,13 @@ const ADJ={'P2762-1-04':{s:2.1,dy:.3},'P2762-1-03':{dy:-.27},'P2764-2-05':{ax:.6
 function drawPiece(ctx,g,col,cx,y,w,h,mode='top',fill=false){const hw=DOLL_HW;const J=ADJ[g]||{};const t=tinted(g,col,J.crop);if(!t)return;const rot=(ROT[g]||0)+(J.rot||0);cx+=(J.dx||0)*hw;y+=(J.dy||0)*hw;
   const q=Math.abs(Math.sin(ROT[g]||0))>.5;const tw=q?t.height:t.width,th=q?t.width:t.height;let sx,sy;if(fill){sx=w/tw;sy=h/th}else{let s;if(w&&h)s=Math.min(w/tw,h/th);else if(w)s=w/tw;else s=h/th;sx=sy=s}if(J.s){sx*=J.s;sy*=J.s}const W2=tw*sx,H2=th*sy;if(J.ax)cx-=(J.ax-.5)*W2;
   const y0=mode==='top'?y:mode==='bottom'?y-H2:y-H2/2;ctx.save();ctx.translate(cx,y0+H2/2);ctx.rotate(rot);ctx.globalAlpha=.95;const dw=q?H2:W2,dh=q?W2:H2;ctx.drawImage(t,-dw/2,-dh/2,dw,dh);ctx.restore()}
-function drawDoll(ctx,cx,top,H){const base=player.base;const bi=tinted(base,playerInkHex),A=anatomy(base);if(!bi||!A)return;
+function drawDoll(ctx,cx,top,H,o={}){const base=o.base||player.base,dink=o.ink||playerInkHex,dface=o.face===undefined?(ME&&ME.face):o.face;const bi=tinted(base,dink),A=anatomy(base);if(!bi||!A)return false;
   const sc=H/A.H,bw=A.W*sc,bx=cx-bw/2,by=top;const X=v=>bx+v*sc,Y=v=>by+v*sc;
   const armSpan=(A.armR-A.armL)*sc,armC=X((A.armL+A.armR)/2),headW=A.headW*sc,headC=X(A.headCx);DOLL_HW=headW;
-  const col=outfit.col,g=outfit;
+  const g=o.outfit||outfit,col=g.col||outfit.col;
   // the shawl hangs behind the body
   if(g.top==='P2762-1-02')drawPiece(ctx,g.top,col.top,armC,Y(A.neck)-headW*.2,armSpan*.85,0,'top');
-  drawHeadFace(ctx,A,X,Y,sc,true);ctx.drawImage(bi,bx,by,bw,H);drawHeadFace(ctx,A,X,Y,sc,false);
+  drawHeadFace(ctx,A,X,Y,sc,true,dface,dink);ctx.drawImage(bi,bx,by,bw,H);drawHeadFace(ctx,A,X,Y,sc,false,dface,dink);
   if(g.bottom){const waist=Y(A.hipY)-(A.hipY-A.armY)*sc*.45,footY=Y(A.bot);
     if(g.bottom==='P2762-2-02'||g.bottom==='P2764-3-03'){const spread=(A.feet[1]-A.feet[0])*sc;const pw=Math.max(spread*1.08,headW*1.6);drawPiece(ctx,g.bottom,col.bottom,(X(A.feet[0])+X(A.feet[1]))/2,waist,pw,(footY-waist)*.94,'top',true)}
     else drawPiece(ctx,g.bottom,col.bottom,X(A.hipX),waist,armSpan*(g.bottom==='P2762-2-01'?.62:.7),(A.bot-A.hipY)*sc*.75,'top')}
@@ -1445,7 +1445,7 @@ function drawDoll(ctx,cx,top,H){const base=player.base;const bi=tinted(base,play
     if(e==='P2753-1-04'){drawPiece(ctx,e,col.extra,X(A.armL)+headW*.18,arm,headW*.75,headW*.5,'mid');drawPiece(ctx,e,col.extra,X(A.armR)-headW*.18,arm,headW*.75,headW*.5,'mid')}
     else if(e==='P2762-3-07')drawPiece(ctx,e,col.extra,headC+headW*.55,Y(A.top)+(A.neck-A.top)*sc*.6,headW*.6,headW*.6,'mid');
     else if(e==='P2762-2-05'||e==='P2762-2-06')drawPiece(ctx,e,col.extra,X(A.hipX),Y(A.hipY)-(A.hipY-A.armY)*sc*.45,armSpan*.5,headW*.45,'mid');
-    else drawPiece(ctx,e,col.extra,headC,Y(A.neck)+headW*.05,headW*.9,headW*.8,'top')}}
+    else drawPiece(ctx,e,col.extra,headC,Y(A.neck)+headW*.05,headW*.9,headW*.8,'top')}return true}
 const dressEl=document.getElementById('dress'),mirrorEl=document.getElementById('mirror');
 const SLOTS=[['hat','帽','Hat'],['top','衣','Top'],['bottom','裙裤','Bottom'],['feet','鞋','Shoes'],['extra','饰','Extra']];
 let dressSlot='top';
@@ -1787,13 +1787,19 @@ const NET={
   h(){const h={'apikey':SHARED.key,'Content-Type':'application/json'};if(!/^sb_/.test(SHARED.key))h.Authorization='Bearer '+SHARED.key;return h},
   async list(){const r=await fetch(SHARED.url.replace(/\/$/,'')+'/rest/v1/villagers?select=id,name,face,pinned&order=updated_at.desc&limit=400',{headers:this.h()});if(!r.ok)throw new Error('list '+r.status);return r.json()},
   async rpc(fn,body){const r=await fetch(SHARED.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:this.h(),body:JSON.stringify(body)});if(!r.ok)throw new Error(fn+' '+r.status)},
-  save(me){return this.rpc('dw_save_villager',{p_id:me.id,p_key:me.k,p_name:me.name,p_face:JSON.stringify(me.face)})},
+  save(me){return this.rpc('dw_save_villager',{p_id:me.id,p_key:me.k,p_name:me.name,p_face:JSON.stringify(Object.assign({},me.face,packLook()))})},
   remove(me){return this.rpc('dw_remove_villager',{p_id:me.id,p_key:me.k})}
 };
 let ME=store.get('dw.me',null);if(ME&&!(ME.id&&ME.k&&ME.face))ME=null;
 const hexId=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let saveT=0;
 function saveMe(push){store.set('dw.me',ME);if(push&&NET.on()){clearTimeout(saveT);saveT=setTimeout(()=>NET.save(ME).catch(e=>console.warn(e)),700)}}
+const SLOT_KEYS=['hat','top','bottom','feet','extra'];
+function packLook(){const o={col:{}};for(const k of SLOT_KEYS){if(outfit[k])o[k]=outfit[k];if(outfit.col&&outfit.col[k])o.col[k]=outfit.col[k]}return{o,ink:playerInkHex}}
+function cleanLook(f){if(typeof f==='string'){try{f=JSON.parse(f)}catch(e){return null}}if(!f||typeof f!=='object')return null;
+  const hex=/^#[0-9a-fA-F]{6}$/,out={ink:hex.test(f.ink)&&PLAYER_SWATCHES.includes(f.ink)?f.ink:null,o:null};
+  if(f.o&&typeof f.o==='object'){const o={col:{}};for(const k of SLOT_KEYS){const v=f.o[k];if(typeof v==='string'&&(W.wardrobe[k]||[]).includes(v))o[k]=v;const c=f.o.col&&f.o.col[k];o.col[k]=typeof c==='string'&&CLOTH_COLS.includes(c)?c:outfit.col[k]}out.o=o}
+  return out}
 function cleanFace(f){if(typeof f==='string'){try{f=JSON.parse(f)}catch(e){return null}}
   if(!f||typeof f!=='object')return null;if(f.t==='gen'&&Number.isFinite(+f.s))return{t:'gen',s:(+f.s)>>>0};
   if(f.t==='img'&&typeof f.d==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(f.d)&&f.d.length<70000)return{t:'img',d:f.d};return null}
@@ -1919,7 +1925,11 @@ function drawHeadFeatures(x,p,seed,cx,cy,rw,rh,ink=playerInkHex){const R=srand(s
     case'tiny':curve(t=>[cx-mw*.4+t*mw*.8,my+Math.sin(t*Math.PI)*mh*.5],6);break;
     default:curve(t=>[cx-mw+t*mw*2,my-mh*.4+Math.sin(t*Math.PI)*mh])}}
 const FIG=new Map();
-function figImg(base,face,ink){const f=cleanFace(face);if(!f)return'';const key=base+'|'+(f.t==='gen'?f.s:f.d.slice(-48))+'|'+ink;let u=FIG.get(key);
+function figImg(base,face,ink,look){const f=cleanFace(face);if(!f)return'';const o=look||null;const key=base+'|'+(f.t==='gen'?f.s:f.d.slice(-48))+'|'+ink+'|'+JSON.stringify(o);let u=FIG.get(key);
+  if(!u&&o){const A=anatomy(base),hf=headFace(f);if(!A||!tinted(base,ink))return faceImg(f);const c=document.createElement('canvas');c.width=250;c.height=330;
+    const ok=drawDoll(c.getContext('2d'),125,66,250,{base,ink,outfit:o,face:f});if(!ok)return faceImg(f);u=c.toDataURL();
+    const allIn=SLOT_KEYS.every(k=>!o[k]||(gimg(o[k]).complete&&gimg(o[k]).naturalWidth));if(allIn&&hf&&(hf.gen||hf.ready)){if(FIG.size>60)FIG.clear();FIG.set(key,u)}return`<img class="vfig full" src="${u}" alt="">`}
+  if(u&&o)return`<img class="vfig full" src="${u}" alt="">`;
   if(!u){const bi=tinted(base,ink),A=anatomy(base),hf=headFace(f);if(!bi||!A||!A.hole)return faceImg(f);
     const y0=A.top-4,ch=(A.armY-A.top)*1.3,cw=ch*.86,x0=(A.hole.cx||A.headCx)-cw/2,sc=224/ch,Wd=Math.round(cw*sc),Hd=224,c=document.createElement('canvas');c.width=Wd;c.height=Hd;
     const x=c.getContext('2d'),X=v=>(v-x0)*sc,Y=v=>(v-y0)*sc;
@@ -1996,6 +2006,7 @@ dressEl.addEventListener('click',e=>{const bi=e.target.closest('[data-ink]');if(
       dressEl.style.display='none';refreshMe();showCreate();assignVisitors()}else{removeArm=Date.now()+6000;refreshMe();setTimeout(refreshMe,6100)}}},true);
 dressEl.addEventListener('input',e=>{if(e.target.id!=='meName'||!ME)return;const n=e.target.value.trim().replace(/\s+/g,' ').slice(0,24);if(n){ME.name=n;saveMe(true);const m=document.getElementById('mirrorMe');if(m)m.querySelector('span').textContent=n}});
 dressEl.addEventListener('keydown',e=>{if(e.target.id==='meName')e.stopPropagation()});
+dressEl.addEventListener('click',e=>{const b=e.target.closest('[data-pick],[data-col],[data-rand],[data-clear],[data-ink]');if(b&&ME)setTimeout(()=>{saveMe(true);FIG.clear()},0)});
 
 // ---- past visitors move into the existing villagers; Yiling (pinned) always keeps house no.1 ----
 let VISITORS=[];
@@ -2003,13 +2014,14 @@ function assignVisitors(){const mine=ME&&ME.id;const pool=VISITORS.filter(p=>p.i
   const pinned=pool.filter(p=>p.pinned),rest=pool.filter(p=>!p.pinned);
   for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
   const order=[...pinned,...rest];const selfPinned=VISITORS.some(p=>p.id===mine&&p.pinned);
-  for(const v of villagers)v.vis=null;
+  for(const v of villagers){v.vis=null;if(v.inkH0)v.inkH=v.inkH0}
   const v1=villagers.find(v=>v.id===1);v1.builtin=!selfPinned;
   if(pinned.length){v1.vis=order.shift();v1.builtin=false}
   for(const v of villagers){if(v.id===1||!order.length)continue;v.vis=order.shift()}
+  for(const v of villagers)if(v.vis&&v.vis.look&&v.vis.look.ink){v.inkH0=v.inkH0||v.inkH;v.inkH=v.vis.look.ink}
   promptKey='~';renderLog()}
 async function loadVisitors(){if(!NET.on())return;
-  try{const rows=await NET.list();VISITORS=rows.map(r=>({id:String(r.id),name:String(r.name||'').slice(0,24),face:cleanFace(r.face),pinned:!!r.pinned})).filter(r=>r.name&&r.face);assignVisitors()}
+  try{const rows=await NET.list();VISITORS=rows.map(r=>({id:String(r.id),name:String(r.name||'').slice(0,24),face:cleanFace(r.face),look:cleanLook(r.face),pinned:!!r.pinned})).filter(r=>r.name&&r.face);assignVisitors()}
   catch(e){console.warn('shared villagers unavailable',e)}}
 
 // ================= 攻寨 war sandbox: every token, weapon, action and outcome is a dictionary glyph =================
@@ -2444,7 +2456,7 @@ function villagerCard(v){const d=doingText(v),n=v.needs;
   const bar=(zh,en,x)=>`<span>${T(zh,en)}</span><i><b style="width:${Math.round(x*100)}%"></b></i>`;
   const acts=[['meeting',T('打招呼','Say hello'),W.enc.meeting],['eat_together',T('一起吃饭','Eat together'),W.enc.eat_together],['mimic',T('一起跳','Dance'),W.act.sing_dance],['companions',T('结伴走','Walk together'),W.enc.companions],['kick',T('互相踢','Kick about'),W.enc.kick],['discuss',T('商量','Talk it over'),W.enc.discuss],['hand',T('手拉手','Hand in hand'),W.enc.hand],['race',T('赛跑','Race'),W.enc.race],['gift',T('送东西','Give a present'),W.enc.gift],['lift',T('抬起来','Lift up'),W.enc.lift],['argument',T('吵一架','Argue'),W.enc.fight],['sit_close',T('坐在一起','Sit together'),W.enc.sit_close]];
   return `<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${T('村民','Villager')}</div>
-  ${v.vis?`<div class="vhead">${figImg(v.base,v.vis.face,v.inkH)}<div class="zh" style="font-size:24px">${esc(v.name)}</div></div>`:`<div class="zh" style="font-size:24px">${esc(v.name)}</div>`}<div class="en">${T(`用「${esc(GN(v.base))}」字做的角色`,`Made from the glyph “${esc(GN(v.base))}”`)}</div>
+  ${v.vis?`<div class="vhead">${figImg(v.base,v.vis.face,v.inkH,v.vis.look&&v.vis.look.o)}<div class="zh" style="font-size:24px">${esc(v.name)}</div></div>`:`<div class="zh" style="font-size:24px">${esc(v.name)}</div>`}<div class="en">${T(`用「${esc(GN(v.base))}」字做的角色`,`Made from the glyph “${esc(GN(v.base))}”`)}</div>
   <div class="doing"><img src="glyphs/${d.g}.png" alt=""><div><div class="px muted">${T('正在','Doing')}</div><div style="font-size:18px;font-weight:900">${esc(T(d.zh,d.en))}</div></div></div>
   <div class="needs">${bar('精力','Energy',n.energy)}${bar('饿','Hunger',n.hunger)}${bar('想找人','Social',n.social)}${bar('想玩','Fun',n.fun)}</div>
   <h4>${T('最近','Recently')}</h4><div style="font-size:13px">${v.hist.slice(-4).map(a=>esc(T((ACTIONS[a]||{}).zh||a,(ACTIONS[a]||{}).en||a))).join(' → ')||'—'}</div>
@@ -2474,7 +2486,7 @@ function openCard(o){cardAuto=!o.station;cardPoke();if(o.station){o.station==='o
     <p style="font-size:14px;line-height:1.6;margin:6px 0">${T('一个「火」字立在两个「柴」字上。','One “fire” glyph standing on two “firewood” glyphs.')}</p>
     <div class="parts">${o.parts.map(g=>`<button type="button" data-g="${g}"><img src="glyphs/${g}.png" alt="">${esc(GN(g))}</button>`).join('')}</div>
     <h4>${T('打跳','Circle dance')}</h4><div class="parts"><button type="button" data-dance="1"><img src="glyphs/${W.act.dance}.png" alt="">${dance.on?T('加入打跳','Join the dance'):T('开始打跳','Start the dance')}</button></div>`}
-  else if(o.isPlayer){const d=doingText(o);markSeen(d.g);html=`<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${T('你','You')}</div>${ME?`<div class="vhead">${figImg(player.base,ME.face,playerInkHex)}<div class="zh" style="font-size:24px">${esc(ME.name)}</div></div>`:''}`+glyphBlock(d.g)}
+  else if(o.isPlayer){const d=doingText(o);markSeen(d.g);html=`<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${T('你','You')}</div>${ME?`<div class="vhead">${figImg(player.base,ME.face,playerInkHex,outfit)}<div class="zh" style="font-size:24px">${esc(ME.name)}</div></div>`:''}`+glyphBlock(d.g)}
   else {const g=o.g;markSeen(g);html=`<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${esc(ROLE_NOTE[o.role]||o.role||'')}</div>`+glyphBlock(g)}
   cardEl.innerHTML=html;cardEl.style.display='block'}
 cardEl.addEventListener('pointermove',cardPoke);
