@@ -1769,7 +1769,7 @@ function label(o){if(o.kind==='bonfire')return T('篝火','the bonfire');if(o.ki
 // ================= cards =================
 // ================= 访客村民 shared villagers (asynchronous: people leave, their villagers stay) =================
 // Fill these two in to switch on the shared world (Supabase → Project Settings → API).
-const SHARED={url:'',key:''};
+const SHARED={url:'https://ckadccxoaakumhhoomxs.supabase.co',key:'sb_publishable_icPMb7kEfBHdbSJ_t-1czg__e8G8xbf'};
 const NET={
   on:()=>!!(SHARED.url&&SHARED.key),
   h(){const h={'apikey':SHARED.key,'Content-Type':'application/json'};if(!/^sb_/.test(SHARED.key))h.Authorization='Bearer '+SHARED.key;return h},
