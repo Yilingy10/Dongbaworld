@@ -423,7 +423,7 @@ body.touch #card{top:calc(52px + env(safe-area-inset-top));max-height:calc(100% 
 </div>
 <div id="pose" class="frame" aria-live="polite">
   <img id="poseImg" alt="">
-  <div><div class="px muted" id="lbPose"></div><div><span class="zh" id="poseZh"></span> <span id="poseEn"></span></div><div class="id" id="poseId"></div>
+  <div><div class="px muted" id="lbPose"></div><div><span class="zh" id="poseZh"></span> <span id="poseEn"></span></div><div class="id" id="poseId" hidden></div>
   <div id="swatches" aria-label="Your ink colour"></div><div id="held"></div></div>
 </div>
 <div id="prompt" class="frame"></div>
@@ -1569,7 +1569,7 @@ function scopeSide(){const n=SC.found.size;
 function glyphDetail(id,objName){const i=info(id);markSeen(id);
   return `<div class="sg"><img src="glyphs/${id}.png" alt=""></div><div class="zh" style="margin-bottom:8px">${esc(GN(id))}</div>
    ${objName?`<div style="font-size:13px;margin-bottom:6px;color:#ffe6a0">${esc(B(objName))}</div>`:''}
-   <div style="font-size:13px;line-height:1.7;opacity:.85">${id}<br>${T('东巴词典','Dongba dictionary')}<br>${i.status==='Verified'?T('中文释义已由你核对','Definition verified by you'):T('中文释义待核对','Definition not yet verified')}</div>`}
+   <div style="font-size:13px;line-height:1.7;opacity:.85">${T('东巴词典','Dongba dictionary')}<br>${i.status==='Verified'?T('中文释义已由你核对','Definition verified by you'):T('中文释义待核对','Definition not yet verified')}</div>`}
 function sizeScope(){const c=document.getElementById('scope');if(!c)return;const r=c.parentElement.getBoundingClientRect();const s=Math.max(240,Math.min(r.width,r.height-56));const d=Math.min(devicePixelRatio||1,2);
   c.style.width=c.style.height=s+'px';c.width=c.height=Math.round(s*d);SC.dpr=d}
 addEventListener('resize',()=>{if(starEl.style.display==='flex'&&SC.tab==='scope')sizeScope()});
@@ -2336,7 +2336,7 @@ function renderStudy(){if(studyEl.style.display!=='flex')return;const L=ST_.tab=
      <div class="sgrid">${L.map(x=>`<button type="button" class="scell${x===g?' on':''}${ST_.learned.has(x)?' done':''}" data-g="${x}" title="${esc(GN(x))}"><img src="glyphs/${x}.png" alt="${esc(GN(x))}"></button>`).join('')||`<p class="empty">${T('还没有学会的字。','Nothing learned yet.')}</p>`}</div>
    </aside>
    ${ST_.tab==='gallery'?galleryHTML():`<section class="sdesk">
-     <div class="shead2"><img src="glyphs/${g}.png" alt=""><div><div class="zh2">${esc(GN(g))}</div><div class="muted" style="font-size:12px">${g}${ST_.learned.has(g)?' · '+T('已学会','learned'):''}</div></div></div>
+     <div class="shead2"><img src="glyphs/${g}.png" alt=""><div><div class="zh2">${esc(GN(g))}</div><div class="muted" style="font-size:12px">${ST_.learned.has(g)?T('已学会','learned'):''}</div></div></div>
      <div class="spaper"><canvas id="studyCv" width="840" height="840" aria-label="${T('写字的纸','Writing paper')}"></canvas></div>
      <div class="sinks"><span class="muted">${T('笔的颜色','Brush')}</span>${INKS.map(c=>`<button type="button" class="sink${ST_.color===c?' on':''}" data-ink="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</div>
      <div class="sctl"><button type="button" class="sbtn" data-guide="1">${ST_.guide?T('藏起描红，默写','Hide the guide'):T('显示描红','Show the guide')}</button>
@@ -2429,10 +2429,10 @@ function statusChip(i){return i.status==='Verified'?`<span class="chip ok">${T('
 function glyphBlock(g,extra=''){const i=info(g)||{};
   return `<div class="glyph"><img src="glyphs/${g}.png" alt="${esc(GN(g))}"></div>
   <div class="zh">${esc(GN(g))}</div>
-  <dl><dt>${T('编号','ID')}</dt><dd>${g}</dd>
+  <dl>
   <dt>${T('来源','Source')}</dt><dd>${T('东巴词典','Dongba dictionary')}</dd>
   <dt>${T('状态','Status')}</dt><dd>${statusChip(i)}</dd>
-  ${i.variants?.length?`<dt>${T('异体','Variants')}</dt><dd>${i.variants.join(', ')}</dd>`:''}${extra}</dl>`}
+  ${extra}</dl>`}
 function doingText(c){
   if(c.enc){const E=ENC[c.enc.type];return{zh:E.zh,en:E.en,g:c.pose?W.act[c.pose]:(c.enc.frame?.bub||c.base)}}
   if(c.state==='dance'||c.inDance)return{zh:'篝火打跳',en:'bonfire dance',g:W.act.dance};
@@ -2444,7 +2444,7 @@ function villagerCard(v){const d=doingText(v),n=v.needs;
   const bar=(zh,en,x)=>`<span>${T(zh,en)}</span><i><b style="width:${Math.round(x*100)}%"></b></i>`;
   const acts=[['meeting',T('打招呼','Say hello'),W.enc.meeting],['eat_together',T('一起吃饭','Eat together'),W.enc.eat_together],['mimic',T('一起跳','Dance'),W.act.sing_dance],['companions',T('结伴走','Walk together'),W.enc.companions],['kick',T('互相踢','Kick about'),W.enc.kick],['discuss',T('商量','Talk it over'),W.enc.discuss],['hand',T('手拉手','Hand in hand'),W.enc.hand],['race',T('赛跑','Race'),W.enc.race],['gift',T('送东西','Give a present'),W.enc.gift],['lift',T('抬起来','Lift up'),W.enc.lift],['argument',T('吵一架','Argue'),W.enc.fight],['sit_close',T('坐在一起','Sit together'),W.enc.sit_close]];
   return `<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${T('村民','Villager')}</div>
-  ${v.vis?`<div class="vhead">${figImg(v.base,v.vis.face,v.inkH)}<div class="zh" style="font-size:24px">${esc(v.name)}</div></div>`:`<div class="zh" style="font-size:24px">${esc(v.name)}</div>`}<div class="en">${T(`用「${esc(GN(v.base))}」字做的角色`,`Made from the glyph “${esc(GN(v.base))}”`)} (${v.base})</div>
+  ${v.vis?`<div class="vhead">${figImg(v.base,v.vis.face,v.inkH)}<div class="zh" style="font-size:24px">${esc(v.name)}</div></div>`:`<div class="zh" style="font-size:24px">${esc(v.name)}</div>`}<div class="en">${T(`用「${esc(GN(v.base))}」字做的角色`,`Made from the glyph “${esc(GN(v.base))}”`)}</div>
   <div class="doing"><img src="glyphs/${d.g}.png" alt=""><div><div class="px muted">${T('正在','Doing')}</div><div style="font-size:18px;font-weight:900">${esc(T(d.zh,d.en))}</div></div></div>
   <div class="needs">${bar('精力','Energy',n.energy)}${bar('饿','Hunger',n.hunger)}${bar('想找人','Social',n.social)}${bar('想玩','Fun',n.fun)}</div>
   <h4>${T('最近','Recently')}</h4><div style="font-size:13px">${v.hist.slice(-4).map(a=>esc(T((ACTIONS[a]||{}).zh||a,(ACTIONS[a]||{}).en||a))).join(' → ')||'—'}</div>
@@ -2501,7 +2501,7 @@ function renderNotes(){const R=W.roles;let h=`<h2>${T('字形笔记','Field note
   h+=sec(T('相遇','Encounters'),[...new Set(['meeting','fight','eat_together','companions','sit_close','kick','discuss','hand','race','gift','lift','circle','circle_facing'].map(k=>W.enc[k]))]);
   const later=[...new Set([...W.actions.map(a=>a.id),...W.encounters.map(a=>a.id),...W.customisation_sources.map(a=>a.id)])].filter(g=>!used.includes(g)&&!Object.values(W.enc).includes(g)&&!R.person.includes(g));
   h+=`<h3><span>${T('准备中','Phase 3')}</span><span>${later.length}</span></h3><p>${T('动作库和个人角色会用到这些字。','Reserved for the action library and your own character.')}</p><div class="grid">${later.map(item).join('')}</div>`;
-  h+=`<h3><span>${T('素材缺口','Gaps')}</span><span>${W.gaps.length}</span></h3>`+W.gaps.map((g,k)=>{const q=GAP_TXT[k];const [n,st,hd]=q?(LANG==='en'?q.slice(3):q.slice(0,3)):[g.need,g.status,g.handling];return `<div class="gap"><b>${esc(n)}</b>${esc(st)}${T('。','. ')}${esc(hd)}${T('。','.')}</div>`}).join('');
+  h+=`<h3><span>${T('素材缺口','Gaps')}</span><span>${W.gaps.length}</span></h3>`+W.gaps.map((g,k)=>{const q=GAP_TXT[k];const [n,st,hd]=q?(LANG==='en'?q.slice(3):q.slice(0,3)):[g.need,g.status,g.handling];const noId=t=>String(t).replace(/\s*[（(]?\bP27\d\d-\d-\d\d\b[）)]?/g,'').replace(/\(\s*\)|（\s*）/g,'');return `<div class="gap"><b>${esc(noId(n))}</b>${esc(noId(st))}${T('。','. ')}${esc(noId(hd))}${T('。','.')}</div>`}).join('');
   notesEl.innerHTML=h;notesEl.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{notesEl.style.display='none';openCard({kind:'standee',g:b.dataset.g,role:''})})}
 document.getElementById('btnNotes').onclick=()=>{if(notesEl.style.display==='block'){notesEl.style.display='none';return}closeCard();renderNotes();notesEl.style.display='block'};
 let kitIdx=-1;const goKitchen=()=>{kitIdx=(kitIdx+1)%KITCHENS.length;const pot=KITCHENS[kitIdx].pot;if(player.inDance)leaveDance(player);if(player.enc)endEnc(player.enc);if(player.riding)dismount();player.x=pot.x-1.2;player.z=pot.z+3.4;cv.focus()};
@@ -2598,7 +2598,7 @@ function hud(dt){
   else bannerEl.style.display='none';
   const pg=charPoseGlyph(player);const ptxt=player.moving&&!player.pose?(player.speed>5?T('跑','Running'):T('走','Walking')):null;const pk=pg+(ptxt||'')+LANG;
   if(pk!==lastPose){lastPose=pk;const i=info(pg);document.getElementById('poseImg').src=`glyphs/${pg}.png`;document.getElementById('poseZh').textContent=ptxt||(player.pose==='jump'?T('跳','jump'):player.pose==='sit'?T('坐','sit'):player.pose==='hug'?T('抱','hold in the arms'):GN(pg));
-    document.getElementById('poseEn').textContent='';document.getElementById('poseId').textContent=pg}
+    document.getElementById('poseEn').textContent='';document.getElementById('poseId').textContent=''}
   const hk=player.held?player.held.g+Math.ceil(HOLD_MAX-player.heldT)+LANG:'';if(hk!==lastHeld){lastHeld=hk;heldEl.innerHTML=player.held?`<img src="glyphs/${player.held.g}.png" alt="">${esc(T('拿着 '+info(player.held.g).zh,'Holding the '+info(player.held.g).en))} · ${Math.ceil(HOLD_MAX-player.heldT)}s`:''}
   if(MUS.playing&&!reduceMotion&&rnd()<dt*5){const S=STATIONS.music;emit({spr:'_dot',x:S.x+rr(-.8,.8),y:Hs(S.x,S.z)+rr(1.6,2.8),z:S.z+rr(-.5,.5),vx:rr(-.3,.3),vy:rr(.5,.9),fl:1,seed:rnd()*9,size:.24,col:pick([[.95,.55,.2],[.48,.25,.63],[.18,.54,.42],[.17,.47,.66]]),alpha:1,max:2.4,mode:2})}
   if(cardAuto&&cardEl.style.display==='block'){if(cardEl.matches(':hover'))cardPoke();else if(performance.now()-cardIdle>3000){closeCard();cv.focus()}}
