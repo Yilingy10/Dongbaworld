@@ -1882,9 +1882,9 @@ function drawHeadFace(ctx,A,X,Y,sc,behind){if(!ME||!A.hole)return;const im=headF
   if(!!behind!==!!im.photo)return;
   const h=A.hole,cx=X(h.cx),cy=Y(h.cy),rw=h.w*sc/2,rh=h.h*sc/2,k=im.photo?1.3:1.04;ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rw*k,rh*k,0,0,7);ctx.clip();
   if(im.gen)drawHeadFeatures(ctx,im.p,im.seed,cx,cy,rw,rh)
-  else if(im.photo){const S=Math.max(rw,rh)*2*k;ctx.drawImage(im,cx-S/2,cy-S/2,S,S)}else{const S=Math.min(rw*2,rh*2*1.45),o=Math.max(.6,S/90);for(const [dx,dy] of [[0,0],[o,0],[-o,0],[0,o],[0,-o]])ctx.drawImage(im,cx-S/2+dx,cy-S/2+dy,S,S)}
+  else if(im.photo){const S=Math.max(rw,rh)*2*k;ctx.drawImage(im,cx-S/2,cy-S/2,S,S)}else{const S=Math.min(rw*2,rh*2*1.45),o=Math.max(.8,S/70);im.tint=im.tint||{};let t=im.tint[playerInkHex];if(!t){t=document.createElement('canvas');t.width=im.width;t.height=im.height;const tx=t.getContext('2d');tx.drawImage(im,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=playerInkHex;tx.fillRect(0,0,t.width,t.height);im.tint[playerInkHex]=t}for(const [dx,dy] of [[0,0],[o,0],[-o,0],[0,o],[0,-o]])ctx.drawImage(t,cx-S/2+dx,cy-S/2+dy,S,S)}
   ctx.restore()}
-function drawHeadFeatures(x,p,seed,cx,cy,rw,rh){const R=srand(seed^0x9e3779b9),j=a=>(R()-.5)*a,ink='#2b2620';
+function drawHeadFeatures(x,p,seed,cx,cy,rw,rh){const R=srand(seed^0x9e3779b9),j=a=>(R()-.5)*a,ink=playerInkHex;
   const u=Math.min(rh,rw*.6),lw=Math.max(1.6,u*.17);x.lineCap='round';x.lineJoin='round';x.strokeStyle=ink;x.fillStyle=ink;
   const line=(pts,w=lw)=>{x.lineWidth=w;x.beginPath();pts.forEach(([a,b],i)=>{a+=j(u*.04);b+=j(u*.04);i?x.lineTo(a,b):x.moveTo(a,b)});x.stroke()};
   const curve=(f,n=10,w)=>{const q=[];for(let i=0;i<=n;i++)q.push(f(i/n));line(q,w)};
@@ -1956,8 +1956,8 @@ function openPad(done){padDone=done;vdEl.innerHTML=`<div class="vdbox"><canvas i
   vdEl.style.display='flex';const c=document.getElementById('vdCv'),x=c.getContext('2d');let mode='pen',last=null;
   x.lineCap='round';x.lineJoin='round';
   const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
-  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);last=pt(e);x.globalCompositeOperation=mode==='pen'?'source-over':'destination-out';x.strokeStyle='#211d18';x.fillStyle='#211d18';x.beginPath();x.arc(last[0],last[1],(mode==='pen'?7:26)/2,0,7);x.fill()};
-  c.onpointermove=e=>{if(!last)return;const p=pt(e);x.lineWidth=mode==='pen'?7+Math.random()*1.2:26;x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p};
+  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);last=pt(e);x.globalCompositeOperation=mode==='pen'?'source-over':'destination-out';x.strokeStyle='#211d18';x.fillStyle='#211d18';x.beginPath();x.arc(last[0],last[1],(mode==='pen'?13:30)/2,0,7);x.fill()};
+  c.onpointermove=e=>{if(!last)return;const p=pt(e);x.lineWidth=mode==='pen'?13+Math.random()*1.5:30;x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p};
   c.onpointerup=c.onpointercancel=()=>{last=null};
   vdEl.onclick=e=>{const b=e.target.closest('[data-pad]');if(!b)return;const k=b.dataset.pad;
     if(k==='pen'||k==='erase'){mode=k;vdEl.querySelectorAll('[data-pad=pen],[data-pad=erase]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.pad===k))}
@@ -1978,7 +1978,7 @@ function meBlock(){if(!ME)return'';return`<div class="dme"><div class="dmeR"><in
   <div class="vctools sm"><button type="button" data-mf="rand" aria-label="${T('换一张脸','New face')}">${ICO.dice}</button><button type="button" data-mf="draw" aria-label="${T('自己画','Draw')}">${ICO.pen}</button><button type="button" data-mf="photo" class="minor" aria-label="${T('上传照片','Photo')}">${ICO.cam}</button>
   <button type="button" data-mf="remove" class="vrm">${removeArm>Date.now()?T('再点一次删除','Tap again to remove'):T('删除我的村民','Remove My Villager')}</button></div></div></div>`}
 function refreshMe(){const el=dressEl.querySelector('.dme');if(el)el.outerHTML=meBlock();const m=document.getElementById('mirrorMe');if(m)m.innerHTML=ME?`<span>${esc(ME.name)}</span>`:'';dollDirty=true}
-dressEl.addEventListener('click',e=>{const bi=e.target.closest('[data-ink]');if(bi){playerInkHex=bi.dataset.ink;store.set('dw.playerInk',playerInkHex);renderSwatches();dollDirty=true;dressEl.querySelectorAll('[data-ink]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.ink===playerInkHex));return}const b=e.target.closest('[data-mf]');if(!b||!ME)return;const k=b.dataset.mf;
+dressEl.addEventListener('click',e=>{const bi=e.target.closest('[data-ink]');if(bi){playerInkHex=bi.dataset.ink;store.set('dw.playerInk',playerInkHex);renderSwatches();dollDirty=true;paintDollCanvas();dressEl.querySelectorAll('[data-ink]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.ink===playerInkHex));return}const b=e.target.closest('[data-mf]');if(!b||!ME)return;const k=b.dataset.mf;
   const set=f=>{ME.face=f;saveMe(true);refreshMe();dollDirty=true;paintDollCanvas()};
   if(k==='rand')set({t:'gen',s:newSeed()});if(k==='draw')openPad(set);if(k==='photo')pickPhoto(set);
   if(k==='remove'){if(removeArm>Date.now()){const old=ME;removeArm=0;if(NET.on())NET.remove(old).catch(e=>console.warn(e));ME=null;try{localStorage.removeItem('dw.me')}catch(e){}
