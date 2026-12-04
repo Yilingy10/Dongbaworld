@@ -1799,7 +1799,7 @@ function cleanFace(f){if(typeof f==='string'){try{f=JSON.parse(f)}catch(e){retur
 // ---- random stick-figure faces: a seed picks a few simple hand-drawn parts ----
 function srand(seed){let s=(seed>>>0)||7;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]>>>0;
-function drawGenFace(x,seed,S,feat){const R=srand(seed);for(let i=0;i<5;i++)R();const r=(a,b)=>a+R()*(b-a),ch=a=>a[Math.floor(R()*a.length)],P=p=>R()<p;
+function drawGenFace(x,seed,S,feat,rec){const R=srand(seed);for(let i=0;i<5;i++)R();const r=(a,b)=>a+R()*(b-a),ch=a=>a[Math.floor(R()*a.length)],P=p=>R()<p;
   x.clearRect(0,0,S,S);x.save();x.scale(S/100,S/100);x.lineCap='round';x.lineJoin='round';const ink='#2b2620';
   const LW=feat?2:1;const line=(pts,w=2.3,close=false)=>{w*=LW;for(let pass=0;pass<2;pass++){const j=pass?.55:.25;x.beginPath();x.lineWidth=pass?w*.45:w;x.strokeStyle=pass?'rgba(43,38,32,.5)':ink;
       pts.forEach(([a,b],i)=>{const px=a+r(-j,j),py=b+r(-j,j);i?x.lineTo(px,py):x.moveTo(px,py)});if(close)x.closePath();x.stroke()}};
@@ -1826,7 +1826,7 @@ function drawGenFace(x,seed,S,feat){const R=srand(seed);for(let i=0;i<5;i++)R();
   if(hair==='bangs'){const n=ch([4,5,6]),y0=top+ry*.32,pts=[];for(let i=0;i<=n;i++){const xx=cx-rx*.72+i*rx*1.44/n;pts.push([xx,y0+(i%2?r(4,7):0)])}line(pts,2)}
   if(hair==='curls'){for(let i=0;i<ch([3,4]);i++){const a=-Math.PI/2+r(-.9,.9),[bx,by]=fr((a/(Math.PI*2)+1)%1);circ(bx,by-2,r(2.5,3.6),1.7)}}
   // eyes
-  const ey=cy-r(1,7),ex=r(8.5,13),eye=ch(['dot','dot','ring','line','happy','oval','sleepy','wink','big']);
+  const ey=cy-r(1,7),ex=r(8.5,13),eye=ch(['dot','dot','ring','line','happy','oval','sleepy','wink','big']);if(rec){rec.eye=eye;rec.ex=ex}
   for(const s of[-1,1]){const a=cx+s*ex,b=ey+r(-.8,.8);
     if(eye==='dot')dot(a,b,r(1.9,2.6));
     else if(eye==='ring'){circ(a,b,r(3.2,4.2),1.7);dot(a+r(-.6,.6),b+r(-.4,.6),1.3)}
@@ -1837,7 +1837,7 @@ function drawGenFace(x,seed,S,feat){const R=srand(seed);for(let i=0;i<5;i++)R();
     else if(eye==='wink'){if(s<0)dot(a,b,2.3);else curve(t=>[a-3.4+t*6.8,b+1.5-Math.sin(t*Math.PI)*3.2],8,2.1)}
     else if(eye==='big'){circ(a,b,r(4.2,5.2),1.8);dot(a+s*.8,b+.8,2)}}
   // brows
-  const brow=ch(['none','none','flat','slant','arch','worried']);
+  const brow=ch(['none','none','flat','slant','arch','worried']);if(rec)rec.brow=brow;
   if(brow!=='none')for(const s of[-1,1]){const a=cx+s*ex,b=ey-r(6,8.5);
     if(brow==='flat')line([[a-3.5,b],[a+3.5,b]],1.8);
     if(brow==='slant')line([[a-3.5*s,b-1.6],[a+3.5*s,b+1.2]],1.8);
@@ -1851,7 +1851,7 @@ function drawGenFace(x,seed,S,feat){const R=srand(seed);for(let i=0;i<5;i++)R();
   if(nose==='hook')curve(t=>[cx+Math.sin(t*3.6)*2.6,ny-5+t*6],8,1.9);
   if(nose==='round')curve(t=>{const a=Math.PI*.15+t*Math.PI*.7;return[cx+Math.cos(a)*3,ny-1.5+Math.sin(a)*2.4]},8,1.9);x.globalAlpha=1;
   // mouth
-  const my=Math.min(cy+ry*.62,ny+r(7,10)),mw=r(5,9),mouth=ch(['smile','smile','line','o','wavy','open','smirk','grin','tiny']);
+  const my=Math.min(cy+ry*.62,ny+r(7,10)),mw=r(5,9),mouth=ch(['smile','smile','line','o','wavy','open','smirk','grin','tiny']);if(rec){rec.mouth=mouth;rec.mw=mw}
   if(mouth==='smile')curve(t=>[cx-mw+t*mw*2,my+Math.sin(t*Math.PI)*r(2.5,4)],10,2.2);
   if(mouth==='line')line([[cx-mw*.8,my],[cx+mw*.8,my+r(-.8,.8)]],2.2);
   if(mouth==='o')circ(cx,my+1,r(2,3),2);
@@ -1861,7 +1861,7 @@ function drawGenFace(x,seed,S,feat){const R=srand(seed);for(let i=0;i<5;i++)R();
   if(mouth==='grin'){curve(t=>[cx-mw+t*mw*2,my+Math.sin(t*Math.PI)*3.6],10,2.1);line([[cx-mw*.75,my+1.2],[cx+mw*.75,my+1.2]],1.4)}
   if(mouth==='tiny')curve(t=>[cx-2.5+t*5,my+Math.sin(t*Math.PI)*1.6],6,2);
   // little marks
-  if(P(.4)){x.fillStyle='rgba(214,120,80,.28)';for(const s of[-1,1]){x.beginPath();x.ellipse(cx+s*(ex+3.5),ey+r(8,10),r(3.5,4.6),r(2.4,3),0,0,7);x.fill()}}
+  if(P(.4)){if(rec)rec.blush=true;x.fillStyle='rgba(214,120,80,.28)';for(const s of[-1,1]){x.beginPath();x.ellipse(cx+s*(ex+3.5),ey+r(8,10),r(3.5,4.6),r(2.4,3),0,0,7);x.fill()}}
   x.globalAlpha=0;if(P(.18))for(let i=0;i<5;i++)dot(cx+(i%2?1:-1)*(ex+r(1,5)),ey+r(6,10),.6);x.globalAlpha=1;
   if(P(.12))for(const s of[-1,1])for(let k=0;k<3;k++)line([[cx+s*(ex+2+k*2),ey+7],[cx+s*(ex+3+k*2),ey+10]],1.1);
   x.globalAlpha=0;if(P(.1))dot(cx+r(-12,12),cy+r(4,12),.9);x.globalAlpha=1;
@@ -1871,7 +1871,7 @@ function faceURL(f){f=cleanFace(f);if(!f)return'';if(f.t==='img')return f.d;cons
   const c=document.createElement('canvas');c.width=c.height=192;drawGenFace(c.getContext('2d'),f.s,192);const u=c.toDataURL('image/png');FACE_URL.set(k,u);return u}
 const FACE_HEAD=new Map();
 function headFace(f){f=cleanFace(f);if(!f)return null;const k=f.t==='gen'?'g'+f.s:f.d;if(FACE_HEAD.has(k))return FACE_HEAD.get(k);let im;
-  if(f.t==='gen'){im=document.createElement('canvas');im.width=im.height=256;drawGenFace(im.getContext('2d'),f.s,256,true);im.gen=true}
+  if(f.t==='gen'){const rec={};const c=document.createElement('canvas');c.width=c.height=8;drawGenFace(c.getContext('2d'),f.s,8,false,rec);im={gen:true,p:rec,seed:f.s}}
   else{const src=new Image();im=document.createElement('canvas');im.photo=/^data:image\/jpeg/.test(f.d);im.ready=false;
     src.onload=()=>{im.width=src.naturalWidth;im.height=src.naturalHeight;const c=im.getContext('2d');c.drawImage(src,0,0);
       if(!im.photo){const D=c.getImageData(0,0,im.width,im.height),a=D.data;for(let i=0;i<a.length;i+=4){if(a[i]>225&&a[i+1]>215&&a[i+2]>195)a[i+3]=0}c.putImageData(D,0,0)}
@@ -1881,9 +1881,41 @@ function headFace(f){f=cleanFace(f);if(!f)return null;const k=f.t==='gen'?'g'+f.
 function drawHeadFace(ctx,A,X,Y,sc,behind){if(!ME||!A.hole)return;const im=headFace(ME.face);if(!im||(!im.gen&&!im.ready))return;
   if(!!behind!==!!im.photo)return;
   const h=A.hole,cx=X(h.cx),cy=Y(h.cy),rw=h.w*sc/2,rh=h.h*sc/2,k=im.photo?1.3:1.04;ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rw*k,rh*k,0,0,7);ctx.clip();
-  if(im.gen){const S=Math.min(rw*2*.9/.36,rh*2*1.02/.31);ctx.drawImage(im,cx-S*.5,cy-S*.605,S,S)}
+  if(im.gen)drawHeadFeatures(ctx,im.p,im.seed,cx,cy,rw,rh)
   else if(im.photo){const S=Math.max(rw,rh)*2*k;ctx.drawImage(im,cx-S/2,cy-S/2,S,S)}else{const S=Math.min(rw*2,rh*2*1.45),o=Math.max(.6,S/90);for(const [dx,dy] of [[0,0],[o,0],[-o,0],[0,o],[0,-o]])ctx.drawImage(im,cx-S/2+dx,cy-S/2+dy,S,S)}
   ctx.restore()}
+function drawHeadFeatures(x,p,seed,cx,cy,rw,rh){const R=srand(seed^0x9e3779b9),j=a=>(R()-.5)*a,ink='#2b2620';
+  const u=Math.min(rh,rw*.6),lw=Math.max(1.6,u*.17);x.lineCap='round';x.lineJoin='round';x.strokeStyle=ink;x.fillStyle=ink;
+  const line=(pts,w=lw)=>{x.lineWidth=w;x.beginPath();pts.forEach(([a,b],i)=>{a+=j(u*.04);b+=j(u*.04);i?x.lineTo(a,b):x.moveTo(a,b)});x.stroke()};
+  const curve=(f,n=10,w)=>{const q=[];for(let i=0;i<=n;i++)q.push(f(i/n));line(q,w)};
+  const dot=(a,b,r)=>{x.beginPath();x.ellipse(a,b,r,r*(1+j(.15)),0,0,7);x.fill()};
+  const ring=(a,b,r,w)=>curve(t=>[a+Math.cos(t*6.3)*r,b+Math.sin(t*6.3)*r],14,w);
+  const ex=rw*(.36+((p.ex||10)-8.5)/4.5*.1),ey=cy-u*.12,e=u*.24;
+  if(p.blush){x.fillStyle='rgba(214,120,80,.32)';for(const s of[-1,1]){x.beginPath();x.ellipse(cx+s*(ex+u*.28),cy+u*.28,u*.26,u*.16,0,0,7);x.fill()}x.fillStyle=ink}
+  for(const s of[-1,1]){const a=cx+s*ex,b=ey;switch(p.eye){
+    case'ring':ring(a,b,e*1.05,lw*.8);dot(a,b+e*.1,e*.42);break;
+    case'line':line([[a-e*1.1,b],[a+e*1.1,b]]);break;
+    case'happy':curve(t=>[a-e*1.2+t*e*2.4,b+e*.5-Math.sin(t*Math.PI)*e*1.1]);break;
+    case'oval':x.beginPath();x.ellipse(a,b,e*.55,e*1,0,0,7);x.fill();break;
+    case'sleepy':curve(t=>[a-e*1.2+t*e*2.4,b-e*.3+Math.sin(t*Math.PI)*e*.9]);break;
+    case'wink':if(s<0)dot(a,b,e*.7);else curve(t=>[a-e*1.2+t*e*2.4,b+e*.5-Math.sin(t*Math.PI)*e*1.1]);break;
+    case'big':ring(a,b,e*1.3,lw*.8);dot(a+s*e*.25,b+e*.2,e*.6);break;
+    default:dot(a,b,e*.72)}}
+  const by=ey-u*.42,bl=e*1.3;if(p.brow&&p.brow!=='none')for(const s of[-1,1]){const a=cx+s*ex;
+    if(p.brow==='flat')line([[a-bl,by],[a+bl,by]],lw*.8);
+    if(p.brow==='slant')line([[a-bl*s,by-u*.08],[a+bl*s,by+u*.08]],lw*.8);
+    if(p.brow==='arch')curve(t=>[a-bl+t*bl*2,by+u*.05-Math.sin(t*Math.PI)*u*.12],8,lw*.8);
+    if(p.brow==='worried')line([[a-bl*s,by+u*.08],[a+bl*s,by-u*.08]],lw*.8)}
+  const my=cy+u*.42,mw=rw*(.16+((p.mw||7)-5)/4*.08),mh=u*.26;
+  switch(p.mouth){
+    case'line':line([[cx-mw*.8,my],[cx+mw*.8,my]]);break;
+    case'o':ring(cx,my,u*.16);break;
+    case'wavy':curve(t=>[cx-mw+t*mw*2,my+Math.sin(t*Math.PI*3)*mh*.35],16);break;
+    case'open':x.fillStyle='rgba(192,96,46,.45)';x.beginPath();x.moveTo(cx-mw,my-mh*.3);x.quadraticCurveTo(cx,my+mh*1.5,cx+mw,my-mh*.3);x.closePath();x.fill();x.fillStyle=ink;line([[cx-mw,my-mh*.3],[cx+mw,my-mh*.3]]);curve(t=>[cx-mw+t*mw*2,my-mh*.3+Math.sin(t*Math.PI)*mh*.95]);break;
+    case'smirk':curve(t=>[cx-mw*.6+t*mw*1.6,my+Math.sin(t*Math.PI*.9)*(t>.5?-mh*.3:mh*.55)]);break;
+    case'grin':curve(t=>[cx-mw+t*mw*2,my-mh*.3+Math.sin(t*Math.PI)*mh]);line([[cx-mw*.75,my],[cx+mw*.75,my]],lw*.6);break;
+    case'tiny':curve(t=>[cx-mw*.4+t*mw*.8,my+Math.sin(t*Math.PI)*mh*.5],6);break;
+    default:curve(t=>[cx-mw+t*mw*2,my-mh*.4+Math.sin(t*Math.PI)*mh])}}
 const faceImg=(f,cls='vface')=>{const u=faceURL(f);return u?`<span class="${cls}"><img src="${u}" alt=""></span>`:''};
 
 // ---- small hand-drawn icons ----
