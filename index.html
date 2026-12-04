@@ -1834,12 +1834,12 @@ function drawGenFace(x,seed,S){const R=srand(seed);for(let i=0;i<5;i++)R();const
     if(brow==='arch')curve(t=>[a-3.8+t*7.6,b+1-Math.sin(t*Math.PI)*2.4],6,1.8);
     if(brow==='worried')line([[a-3.5*s,b+1.4],[a+3.5*s,b-1.4]],1.8)}
   // nose
-  const nose=ch(['none','dots','L','line','hook','round','none']),ny=ey+r(8,11);
+  const nose=ch(['none','dots','L','line','hook','round','none']),ny=ey+r(8,11);x.globalAlpha=0;
   if(nose==='dots'){dot(cx-1.6,ny,1);dot(cx+1.6,ny,1)}
   if(nose==='L'){const s=P(.5)?1:-1;line([[cx,ny-6],[cx-s*.4,ny],[cx+s*3,ny]],1.9)}
   if(nose==='line')line([[cx,ny-5],[cx+r(-.5,.5),ny]],1.9);
   if(nose==='hook')curve(t=>[cx+Math.sin(t*3.6)*2.6,ny-5+t*6],8,1.9);
-  if(nose==='round')curve(t=>{const a=Math.PI*.15+t*Math.PI*.7;return[cx+Math.cos(a)*3,ny-1.5+Math.sin(a)*2.4]},8,1.9);
+  if(nose==='round')curve(t=>{const a=Math.PI*.15+t*Math.PI*.7;return[cx+Math.cos(a)*3,ny-1.5+Math.sin(a)*2.4]},8,1.9);x.globalAlpha=1;
   // mouth
   const my=Math.min(cy+ry*.62,ny+r(7,10)),mw=r(5,9),mouth=ch(['smile','smile','line','o','wavy','open','smirk','grin','tiny']);
   if(mouth==='smile')curve(t=>[cx-mw+t*mw*2,my+Math.sin(t*Math.PI)*r(2.5,4)],10,2.2);
@@ -1852,9 +1852,9 @@ function drawGenFace(x,seed,S){const R=srand(seed);for(let i=0;i<5;i++)R();const
   if(mouth==='tiny')curve(t=>[cx-2.5+t*5,my+Math.sin(t*Math.PI)*1.6],6,2);
   // little marks
   if(P(.4)){x.fillStyle='rgba(214,120,80,.28)';for(const s of[-1,1]){x.beginPath();x.ellipse(cx+s*(ex+3.5),ey+r(8,10),r(3.5,4.6),r(2.4,3),0,0,7);x.fill()}}
-  if(P(.18))for(let i=0;i<5;i++)dot(cx+(i%2?1:-1)*(ex+r(1,5)),ey+r(6,10),.6);
+  x.globalAlpha=0;if(P(.18))for(let i=0;i<5;i++)dot(cx+(i%2?1:-1)*(ex+r(1,5)),ey+r(6,10),.6);x.globalAlpha=1;
   if(P(.12))for(const s of[-1,1])for(let k=0;k<3;k++)line([[cx+s*(ex+2+k*2),ey+7],[cx+s*(ex+3+k*2),ey+10]],1.1);
-  if(P(.1))dot(cx+r(-12,12),cy+r(4,12),.9);
+  x.globalAlpha=0;if(P(.1))dot(cx+r(-12,12),cy+r(4,12),.9);x.globalAlpha=1;
   x.restore()}
 const FACE_URL=new Map();
 function faceURL(f){f=cleanFace(f);if(!f)return'';if(f.t==='img')return f.d;const k=f.s;if(FACE_URL.has(k))return FACE_URL.get(k);
