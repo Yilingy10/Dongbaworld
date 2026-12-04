@@ -1432,7 +1432,7 @@ function drawDoll(ctx,cx,top,H){const base=player.base;const bi=tinted(base,play
   const col=outfit.col,g=outfit;
   // the shawl hangs behind the body
   if(g.top==='P2762-1-02')drawPiece(ctx,g.top,col.top,armC,Y(A.neck)-headW*.2,armSpan*.85,0,'top');
-  ctx.drawImage(bi,bx,by,bw,H);drawHeadFace(ctx,A,X,Y,sc);
+  drawHeadFace(ctx,A,X,Y,sc,true);ctx.drawImage(bi,bx,by,bw,H);drawHeadFace(ctx,A,X,Y,sc,false);
   if(g.bottom){const waist=Y(A.hipY)-(A.hipY-A.armY)*sc*.45,footY=Y(A.bot);
     if(g.bottom==='P2762-2-02'||g.bottom==='P2764-3-03'){const spread=(A.feet[1]-A.feet[0])*sc;const pw=Math.max(spread*1.08,headW*1.6);drawPiece(ctx,g.bottom,col.bottom,(X(A.feet[0])+X(A.feet[1]))/2,waist,pw,(footY-waist)*.94,'top',true)}
     else drawPiece(ctx,g.bottom,col.bottom,X(A.hipX),waist,armSpan*(g.bottom==='P2762-2-01'?.62:.7),(A.bot-A.hipY)*sc*.75,'top')}
@@ -1872,14 +1872,17 @@ function faceURL(f){f=cleanFace(f);if(!f)return'';if(f.t==='img')return f.d;cons
 const FACE_HEAD=new Map();
 function headFace(f){f=cleanFace(f);if(!f)return null;const k=f.t==='gen'?'g'+f.s:f.d;if(FACE_HEAD.has(k))return FACE_HEAD.get(k);let im;
   if(f.t==='gen'){im=document.createElement('canvas');im.width=im.height=256;drawGenFace(im.getContext('2d'),f.s,256,true);im.gen=true}
-  else{im=new Image();im.onload=()=>{dollDirty=true;if(typeof paintDollCanvas==='function')paintDollCanvas()};im.src=f.d}
+  else{const src=new Image();im=document.createElement('canvas');im.photo=/^data:image\/jpeg/.test(f.d);im.ready=false;
+    src.onload=()=>{im.width=src.naturalWidth;im.height=src.naturalHeight;const c=im.getContext('2d');c.drawImage(src,0,0);
+      if(!im.photo){const D=c.getImageData(0,0,im.width,im.height),a=D.data;for(let i=0;i<a.length;i+=4){if(a[i]>225&&a[i+1]>215&&a[i+2]>195)a[i+3]=0}c.putImageData(D,0,0)}
+      im.ready=true;dollDirty=true;if(typeof paintDollCanvas==='function')paintDollCanvas()};src.src=f.d}
   if(FACE_HEAD.size>40)FACE_HEAD.clear();FACE_HEAD.set(k,im);return im}
 // your face sits inside the head loop of your own glyph figure
-function drawHeadFace(ctx,A,X,Y,sc){if(!ME||!A.hole)return;const im=headFace(ME.face);if(!im||(!im.gen&&!(im.complete&&im.naturalWidth)))return;
-  const h=A.hole,cx=X(h.cx),cy=Y(h.cy),rw=h.w*sc/2,rh=h.h*sc/2;ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rw*1.04,rh*1.04,0,0,7);ctx.clip();
-  ctx.fillStyle='#fbf5e6';ctx.fill();
+function drawHeadFace(ctx,A,X,Y,sc,behind){if(!ME||!A.hole)return;const im=headFace(ME.face);if(!im||(!im.gen&&!im.ready))return;
+  if(!!behind!==!!im.photo)return;
+  const h=A.hole,cx=X(h.cx),cy=Y(h.cy),rw=h.w*sc/2,rh=h.h*sc/2,k=im.photo?1.3:1.04;ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rw*k,rh*k,0,0,7);ctx.clip();
   if(im.gen){const S=Math.min(rw*2*.9/.36,rh*2*1.02/.31);ctx.drawImage(im,cx-S*.5,cy-S*.605,S,S)}
-  else{const S=Math.min(rw*2,rh*2*1.45);ctx.drawImage(im,cx-S/2,cy-S/2,S,S)}
+  else if(im.photo){const S=Math.max(rw,rh)*2*k;ctx.drawImage(im,cx-S/2,cy-S/2,S,S)}else{const S=Math.min(rw*2,rh*2*1.45),o=Math.max(.6,S/90);for(const [dx,dy] of [[0,0],[o,0],[-o,0],[0,o],[0,-o]])ctx.drawImage(im,cx-S/2+dx,cy-S/2+dy,S,S)}
   ctx.restore()}
 const faceImg=(f,cls='vface')=>{const u=faceURL(f);return u?`<span class="${cls}"><img src="${u}" alt=""></span>`:''};
 
@@ -1928,7 +1931,7 @@ function openPad(done){padDone=done;vdEl.innerHTML=`<div class="vdbox"><canvas i
     if(k==='pen'||k==='erase'){mode=k;vdEl.querySelectorAll('[data-pad=pen],[data-pad=erase]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.pad===k))}
     if(k==='clear')x.clearRect(0,0,c.width,c.height);
     if(k==='x'){vdEl.style.display='none'}
-    if(k==='ok'){const S=160,o=document.createElement('canvas');o.width=o.height=S;const ox=o.getContext('2d');ox.fillStyle='#fbf5e6';ox.fillRect(0,0,S,S);ox.drawImage(c,0,0,S,S);
+    if(k==='ok'){const S=160,o=document.createElement('canvas');o.width=o.height=S;const ox=o.getContext('2d');ox.drawImage(c,0,0,S,S);
       vdEl.style.display='none';padDone&&padDone({t:'img',d:o.toDataURL('image/png')})}}}
 vcEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.vlang){LANG=LANG==='zh'?'en':'zh';store.set('dw.lang',LANG);applyLang();renderCreate();return}
