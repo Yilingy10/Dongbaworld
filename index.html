@@ -1413,7 +1413,13 @@ function anatomy(g){if(ANAT[g])return ANAT[g];const im=gimg(g);if(!im.complete||
   const armL=rows[Math.round(armY)][0],armR=rows[Math.round(armY)][1];
   const feet=[];const fy=bot-Math.max(2,Math.round(Hh*.03));{let inRun=false,st=0;for(let i=0;i<=W_;i++){const on=i<W_&&d[(fy*W_+i)*4+3]>60;if(on&&!inRun){inRun=true;st=i}if(!on&&inRun){inRun=false;feet.push((st+i-1)/2)}}}
   const hc=rows[top+Math.round(Hh*.08)];
-  return ANAT[g]={W:W_,H:H_,top,bot,headW,headCx:hc?(hc[0]+hc[1])/2:W_*R.hx,neck,armY,armL,armR,hipY,hipX:R.hx*W_,feet:feet.length>=2?[feet[0],feet[feet.length-1]]:[W_*.3,W_*.7]}}
+  let hole=null;{const out=new Uint8Array(W_*H_),st=[];const op=i=>d[i*4+3]>60;
+    for(let i=0;i<W_;i++){st.push(i,(H_-1)*W_+i)}for(let y=0;y<H_;y++){st.push(y*W_,y*W_+W_-1)}
+    while(st.length){const i=st.pop();if(out[i]||op(i))continue;out[i]=1;const x=i%W_,y=(i/W_)|0;if(x>0)st.push(i-1);if(x<W_-1)st.push(i+1);if(y>0)st.push(i-W_);if(y<H_-1)st.push(i+W_)}
+    let n=0,sx=0,sy=0,x0=W_,x1=0,y0=H_,y1=0;const lim=Math.round(top+Hh*.4);
+    for(let y=top;y<lim;y++)for(let x=0;x<W_;x++){const i=y*W_+x;if(!out[i]&&!op(i)){n++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(n>20)hole={cx:sx/n,cy:sy/n,w:x1-x0+1,h:y1-y0+1}}
+  return ANAT[g]={hole,W:W_,H:H_,top,bot,headW,headCx:hc?(hc[0]+hc[1])/2:W_*R.hx,neck,armY,armL,armR,hipY,hipX:R.hx*W_,feet:feet.length>=2?[feet[0],feet[feet.length-1]]:[W_*.3,W_*.7]}}
 let DOLL_HW=0;const ROT={'P2762-2-02':Math.PI/2};
 const ADJ={'P2762-1-04':{s:2.1,dy:.3},'P2762-1-03':{dy:-.27},'P2764-2-05':{ax:.66,s:1.12,dy:-.15},
   'P2762-2-01':{dy:-.35},'P2764-3-04':{s:1.42,dx:.22,dy:-.3},'P2764-1-03':{dy:.4},'P2762-2-02':{dx:-.02,s:1.22,dy:-.12},'P2764-3-03':{dx:-.02,s:1.22,dy:-.12}};
@@ -1426,7 +1432,7 @@ function drawDoll(ctx,cx,top,H){const base=player.base;const bi=tinted(base,play
   const col=outfit.col,g=outfit;
   // the shawl hangs behind the body
   if(g.top==='P2762-1-02')drawPiece(ctx,g.top,col.top,armC,Y(A.neck)-headW*.2,armSpan*.85,0,'top');
-  ctx.drawImage(bi,bx,by,bw,H);
+  ctx.drawImage(bi,bx,by,bw,H);drawHeadFace(ctx,A,X,Y,sc);
   if(g.bottom){const waist=Y(A.hipY)-(A.hipY-A.armY)*sc*.45,footY=Y(A.bot);
     if(g.bottom==='P2762-2-02'||g.bottom==='P2764-3-03'){const spread=(A.feet[1]-A.feet[0])*sc;const pw=Math.max(spread*1.08,headW*1.6);drawPiece(ctx,g.bottom,col.bottom,(X(A.feet[0])+X(A.feet[1]))/2,waist,pw,(footY-waist)*.94,'top',true)}
     else drawPiece(ctx,g.bottom,col.bottom,X(A.hipX),waist,armSpan*(g.bottom==='P2762-2-01'?.62:.7),(A.bot-A.hipY)*sc*.75,'top')}
@@ -1793,12 +1799,12 @@ function cleanFace(f){if(typeof f==='string'){try{f=JSON.parse(f)}catch(e){retur
 // ---- random stick-figure faces: a seed picks a few simple hand-drawn parts ----
 function srand(seed){let s=(seed>>>0)||7;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]>>>0;
-function drawGenFace(x,seed,S){const R=srand(seed);for(let i=0;i<5;i++)R();const r=(a,b)=>a+R()*(b-a),ch=a=>a[Math.floor(R()*a.length)],P=p=>R()<p;
+function drawGenFace(x,seed,S,feat){const R=srand(seed);for(let i=0;i<5;i++)R();const r=(a,b)=>a+R()*(b-a),ch=a=>a[Math.floor(R()*a.length)],P=p=>R()<p;
   x.clearRect(0,0,S,S);x.save();x.scale(S/100,S/100);x.lineCap='round';x.lineJoin='round';const ink='#2b2620';
-  const line=(pts,w=2.3,close=false)=>{for(let pass=0;pass<2;pass++){const j=pass?.55:.25;x.beginPath();x.lineWidth=pass?w*.45:w;x.strokeStyle=pass?'rgba(43,38,32,.5)':ink;
+  const LW=feat?2:1;const line=(pts,w=2.3,close=false)=>{w*=LW;for(let pass=0;pass<2;pass++){const j=pass?.55:.25;x.beginPath();x.lineWidth=pass?w*.45:w;x.strokeStyle=pass?'rgba(43,38,32,.5)':ink;
       pts.forEach(([a,b],i)=>{const px=a+r(-j,j),py=b+r(-j,j);i?x.lineTo(px,py):x.moveTo(px,py)});if(close)x.closePath();x.stroke()}};
   const curve=(f,n,w,close)=>{const p=[];for(let i=0;i<=n;i++)p.push(f(i/n));line(p,w,close)};
-  const dot=(a,b,rad)=>{x.fillStyle=ink;x.beginPath();x.ellipse(a+r(-.3,.3),b+r(-.3,.3),rad*r(.85,1.1),rad*r(.85,1.1),r(0,3),0,7);x.fill()};
+  const dot=(a,b,rad)=>{rad*=feat?1.45:1;x.fillStyle=ink;x.beginPath();x.ellipse(a+r(-.3,.3),b+r(-.3,.3),rad*r(.85,1.1),rad*r(.85,1.1),r(0,3),0,7);x.fill()};
   const circ=(a,b,rad,w=1.8)=>curve(t=>[a+Math.cos(t*6.3)*rad,b+Math.sin(t*6.3)*rad],14,w,true);
   const cx=50+r(-1.5,1.5),cy=r(53,57),shape=ch(['round','egg','pear','square','wide','round']);let rx=r(24,29),ry=r(28,33);if(shape==='wide'){rx*=1.12;ry*=.9}
   const sq=shape==='square'?r(.3,.55):0,ph=r(0,6);
@@ -1809,9 +1815,9 @@ function drawGenFace(x,seed,S){const R=srand(seed);for(let i=0;i<5;i++)R();const
   const hair='none';
   if(hair==='side'){for(const s of[-1,1])line([[cx+s*rx*.92,cy-ry*.5],[cx+s*(rx+r(2,5)),cy+r(2,10)],[cx+s*(rx+r(1,4)),cy+ry*r(.5,.8)]],2)}
   // face
-  x.fillStyle='#fbf5e6';x.beginPath();for(let i=0;i<=48;i++){const[a,b]=fr(i/48);i?x.lineTo(a,b):x.moveTo(a,b)}x.fill();
+  if(feat)x.globalAlpha=0;x.fillStyle='#fbf5e6';x.beginPath();for(let i=0;i<=48;i++){const[a,b]=fr(i/48);i?x.lineTo(a,b):x.moveTo(a,b)}x.fill();
   x.globalAlpha=0;if(P(.5)){for(const s of[-1,1]){const ey=cy+r(-3,3);curve(t=>[cx+s*(rx+2.2*Math.sin(t*Math.PI)),ey-5+t*10],6,1.9)}}x.globalAlpha=1;
-  curve(fr,48,2.6,true);
+  if(feat)x.globalAlpha=0;curve(fr,48,2.6,true);x.globalAlpha=1;
   if(hair==='spikes'){const n=ch([3,4,5]);for(let i=0;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*r(.28,.36),[bx,by]=fr((a/(Math.PI*2)+1)%1);line([[bx,by],[bx+Math.cos(a)*r(7,11),by+Math.sin(a)*r(7,11)]],2.2)}}
   if(hair==='tuft'){const b=top+.5;curve(t=>{const a=t*5.2;return[cx+Math.sin(a)*(1+t*5),b-t*9-Math.cos(a)*(1+t*3)]},18,2)}
   if(hair==='bun'){circ(cx+r(-3,3),top-6,r(4.5,6),2.1)}
@@ -1863,6 +1869,18 @@ function drawGenFace(x,seed,S){const R=srand(seed);for(let i=0;i<5;i++)R();const
 const FACE_URL=new Map();
 function faceURL(f){f=cleanFace(f);if(!f)return'';if(f.t==='img')return f.d;const k=f.s;if(FACE_URL.has(k))return FACE_URL.get(k);
   const c=document.createElement('canvas');c.width=c.height=192;drawGenFace(c.getContext('2d'),f.s,192);const u=c.toDataURL('image/png');FACE_URL.set(k,u);return u}
+const FACE_HEAD=new Map();
+function headFace(f){f=cleanFace(f);if(!f)return null;const k=f.t==='gen'?'g'+f.s:f.d;if(FACE_HEAD.has(k))return FACE_HEAD.get(k);let im;
+  if(f.t==='gen'){im=document.createElement('canvas');im.width=im.height=256;drawGenFace(im.getContext('2d'),f.s,256,true);im.gen=true}
+  else{im=new Image();im.onload=()=>{dollDirty=true;if(typeof paintDollCanvas==='function')paintDollCanvas()};im.src=f.d}
+  if(FACE_HEAD.size>40)FACE_HEAD.clear();FACE_HEAD.set(k,im);return im}
+// your face sits inside the head loop of your own glyph figure
+function drawHeadFace(ctx,A,X,Y,sc){if(!ME||!A.hole)return;const im=headFace(ME.face);if(!im||(!im.gen&&!(im.complete&&im.naturalWidth)))return;
+  const h=A.hole,cx=X(h.cx),cy=Y(h.cy),rw=h.w*sc/2,rh=h.h*sc/2;ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rw*1.04,rh*1.04,0,0,7);ctx.clip();
+  ctx.fillStyle='#fbf5e6';ctx.fill();
+  if(im.gen){const S=Math.min(rw*2*.9/.36,rh*2*1.02/.31);ctx.drawImage(im,cx-S*.5,cy-S*.605,S,S)}
+  else{const S=Math.min(rw*2,rh*2*1.45);ctx.drawImage(im,cx-S/2,cy-S/2,S,S)}
+  ctx.restore()}
 const faceImg=(f,cls='vface')=>{const u=faceURL(f);return u?`<span class="${cls}"><img src="${u}" alt=""></span>`:''};
 
 // ---- small hand-drawn icons ----
@@ -1921,12 +1939,12 @@ vcEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 vcEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='vcName')enterWorld()});
 vcEl.addEventListener('keyup',e=>e.stopPropagation());vdEl.addEventListener('keydown',e=>e.stopPropagation());
 // the mirror (dress-up panel) is where you look at and change yourself
-function meBlock(){if(!ME)return'';return`<div class="dme">${faceImg(ME.face,'vface')}<div class="dmeR"><input id="meName" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="${esc(ME.name)}" aria-label="${T('名字','Display Name')}">
+function meBlock(){if(!ME)return'';return`<div class="dme"><div class="dmeR"><input id="meName" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="${esc(ME.name)}" aria-label="${T('名字','Display Name')}">
   <div class="vctools sm"><button type="button" data-mf="rand" aria-label="${T('换一张脸','New face')}">${ICO.dice}</button><button type="button" data-mf="draw" aria-label="${T('自己画','Draw')}">${ICO.pen}</button><button type="button" data-mf="photo" class="minor" aria-label="${T('上传照片','Photo')}">${ICO.cam}</button>
   <button type="button" data-mf="remove" class="vrm">${removeArm>Date.now()?T('再点一次删除','Tap again to remove'):T('删除我的村民','Remove My Villager')}</button></div></div></div>`}
-function refreshMe(){const el=dressEl.querySelector('.dme');if(el)el.outerHTML=meBlock();const m=document.getElementById('mirrorMe');if(m)m.innerHTML=ME?faceImg(ME.face,'vface')+`<span>${esc(ME.name)}</span>`:''}
+function refreshMe(){const el=dressEl.querySelector('.dme');if(el)el.outerHTML=meBlock();const m=document.getElementById('mirrorMe');if(m)m.innerHTML=ME?`<span>${esc(ME.name)}</span>`:'';dollDirty=true}
 dressEl.addEventListener('click',e=>{const bi=e.target.closest('[data-ink]');if(bi){playerInkHex=bi.dataset.ink;store.set('dw.playerInk',playerInkHex);renderSwatches();dollDirty=true;dressEl.querySelectorAll('[data-ink]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.ink===playerInkHex));return}const b=e.target.closest('[data-mf]');if(!b||!ME)return;const k=b.dataset.mf;
-  const set=f=>{ME.face=f;saveMe(true);refreshMe()};
+  const set=f=>{ME.face=f;saveMe(true);refreshMe();dollDirty=true;paintDollCanvas()};
   if(k==='rand')set({t:'gen',s:newSeed()});if(k==='draw')openPad(set);if(k==='photo')pickPhoto(set);
   if(k==='remove'){if(removeArm>Date.now()){const old=ME;removeArm=0;if(NET.on())NET.remove(old).catch(e=>console.warn(e));ME=null;try{localStorage.removeItem('dw.me')}catch(e){}
       dressEl.style.display='none';refreshMe();showCreate();assignVisitors()}else{removeArm=Date.now()+6000;refreshMe();setTimeout(refreshMe,6100)}}},true);
@@ -2410,7 +2428,7 @@ function openCard(o){cardAuto=!o.station;cardPoke();if(o.station){o.station==='o
     <p style="font-size:14px;line-height:1.6;margin:6px 0">${T('一个「火」字立在两个「柴」字上。','One “fire” glyph standing on two “firewood” glyphs.')}</p>
     <div class="parts">${o.parts.map(g=>`<button type="button" data-g="${g}"><img src="glyphs/${g}.png" alt="">${esc(GN(g))}</button>`).join('')}</div>
     <h4>${T('打跳','Circle dance')}</h4><div class="parts"><button type="button" data-dance="1"><img src="glyphs/${W.act.dance}.png" alt="">${dance.on?T('加入打跳','Join the dance'):T('开始打跳','Start the dance')}</button></div>`}
-  else if(o.isPlayer){const d=doingText(o);markSeen(d.g);html=`<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${T('你','You')}</div>`+glyphBlock(d.g)}
+  else if(o.isPlayer){const d=doingText(o);markSeen(d.g);html=`<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${T('你','You')}</div>${ME?`<div class="vhead">${faceImg(ME.face)}<div class="zh" style="font-size:24px">${esc(ME.name)}</div></div>`:''}`+glyphBlock(d.g)}
   else {const g=o.g;markSeen(g);html=`<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${esc(ROLE_NOTE[o.role]||o.role||'')}</div>`+glyphBlock(g)}
   cardEl.innerHTML=html;cardEl.style.display='block'}
 cardEl.addEventListener('pointermove',cardPoke);
@@ -2543,7 +2561,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;DT=
   const img=new Image();img.src='atlas.png';await img.decode();
   atlasTex=makeTex(img);buildHeight();groundTex=makeTex(paintGround());buildTerrain();buildWater();
   buildWorld();moveObservatory();addLateStations();buildNightSky();COL=objs.filter(o=>o.collide&&!o.cart);for(const K of KITCHENS)COL.push({x:K.table.x,z:K.table.z,collide:1.3});spawnVillagers();
-  if(location.hash==='#debug')window.__dw={villagers,get ME(){return ME},vcard:v=>villagerCard(v),openDress:()=>openDress(),openStars:()=>openStars(),openRecipes:()=>openRecipes(KITCHENS[0]),notes:()=>document.getElementById('btnNotes').click(),get downloads(){return downloads},get parts(){return parts},get WATERQ(){return WATERQ},Hs:(x,z)=>Hs(x,z),openStudy:()=>openStudy(),get ST_(){return ST_},openMusic:()=>openMusic(),get MUS(){return MUS},cam,outfit,openWar:()=>openWar(),get WAR(){return WAR},renderDress:()=>renderDress(),setTod:v=>{tod=v;skyTimer=0},openDress:()=>openDress(),openStars:()=>openStars(),player,items,villagers,objs,table,pot,KITCHENS,interaction,pickAt:(x,y)=>pickAt(x,y),onF,startDance,get fireBoost(){return fireBoost},get time(){return time},get log(){return LOG}};
+  if(location.hash==='#debug')window.__dw={openCard:o=>openCard(o),villagers,get ME(){return ME},vcard:v=>villagerCard(v),openDress:()=>openDress(),openStars:()=>openStars(),openRecipes:()=>openRecipes(KITCHENS[0]),notes:()=>document.getElementById('btnNotes').click(),get downloads(){return downloads},get parts(){return parts},get WATERQ(){return WATERQ},Hs:(x,z)=>Hs(x,z),openStudy:()=>openStudy(),get ST_(){return ST_},openMusic:()=>openMusic(),get MUS(){return MUS},cam,outfit,openWar:()=>openWar(),get WAR(){return WAR},renderDress:()=>renderDress(),setTod:v=>{tod=v;skyTimer=0},openDress:()=>openDress(),openStars:()=>openStars(),player,items,villagers,objs,table,pot,KITCHENS,interaction,pickAt:(x,y)=>pickAt(x,y),onF,startDance,get fireBoost(){return fireBoost},get time(){return time},get log(){return LOG}};
   gl.uniform1i(U.tex,0);gl.activeTexture(gl.TEXTURE0);
   const tryDl=()=>{try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{})}catch(e){}};tryDl();setTimeout(tryDl,2500);setTimeout(()=>{if(!downloads&&!(window.claude&&window.claude.use))downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data),el=document.createElement('a');el.href=u;el.download=filename;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}},3000);
   applyLang();renderSwatches();resize();updateSeen();document.getElementById('loading').remove();refreshMe();loadVisitors();if(!ME)showCreate();logLine(W.roles.pot[0],'东西两座房子前面各有一个灶台，可以做饭 · There are two kitchens, one in front of a house on each side');cv.focus();requestAnimationFrame(frame);
