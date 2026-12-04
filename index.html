@@ -503,22 +503,24 @@ out vec2 vuv;out vec3 vp_;out vec3 vi;out float va;out float vh;out vec2 vw;
 void main(){gl_Position=vp*vec4(p,1.);vuv=uv;vp_=paper;vi=ink;va=alpha;vh=haze;vw=p.xz;}`;
 const FS=`#version 300 es
 precision mediump float;
-uniform sampler2D tex;uniform int mode;uniform vec3 fogc;uniform vec2 fog;uniform vec3 cam;uniform vec3 lit;uniform vec2 foc;
+uniform sampler2D tex;uniform int mode;uniform vec3 fogc;uniform vec2 fog;uniform vec3 cam;uniform vec3 lit;uniform vec2 foc;uniform float dayk;
 in vec2 vuv;in vec3 vp_;in vec3 vi;in float va;in float vh;in vec2 vw;out vec4 o;
 void main(){vec4 c=texture(tex,vuv);vec3 col;
  if(mode==3){col=c.rgb*vp_;}else{vec3 pc=mix(vp_,vp_*vec3(.8,.74,.64),c.b);col=mix(pc,vi,c.r);}
  float a=c.a*va;
  if(mode==0&&a<.5)discard;
- float d=length(vw-cam.xz);float f=vh<0.?0.:max(vh,smoothstep(fog.x,fog.y,d)*.75);
+ float d=length(vw-cam.xz);float f=vh<0.?0.:max(vh,smoothstep(fog.x,fog.y,d)*mix(.75,.6,dayk));
  if(vh>.0005&&vh<.002){float k=smoothstep(12.,34.,length(vw-foc))*smoothstep(25.,33.,length(vw))*.82;float l=dot(col,vec3(.3,.55,.15));col=mix(col,vec3(l*1.02,l*1.02,l*.97),k);
    float kf=k*smoothstep(28.,60.,length(vw-foc));col=mix(col,fogc,kf*.45);
    if(mode==0){ivec2 q=ivec2(mod(gl_FragCoord.xy,4.));const float B[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);if((B[q.x+q.y*4]+.5)/16.<kf*.62)discard;}}
  if(vh>-1.5&&mode!=2)col*=lit;
+ if(dayk>0.&&mode!=2){vec3 g=pow(max(col,0.),vec3(1.3));float l=dot(g,vec3(.3,.55,.15));g=mix(vec3(l),g,1.12);
+   g*=mix(vec3(.93,.97,1.05),vec3(1.02,1.0,.985),smoothstep(.2,.7,l));col=mix(col,g,dayk);}
  col=mix(col,fogc,f);
  o=vec4(col,(mode==0||mode==3)?1.:a);}`;
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
 const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
-const U={};for(const n of['vp','cam','tex','mode','fogc','fog','lit','foc'])U[n]=gl.getUniformLocation(prog,n);
+const U={};for(const n of['vp','cam','tex','mode','fogc','fog','lit','foc','dayk'])U[n]=gl.getUniformLocation(prog,n);
 const FL=13,MAXQ=16000;
 const vbo=gl.createBuffer(),ibo=gl.createBuffer(),vao=gl.createVertexArray();
 gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
@@ -1323,22 +1325,22 @@ function putAnimalDown(){const o=player.held;if(!o)return;o.heldBy=null;player.h
 
 // ================= time of day =================
 // tod: 0 midnight, .25 sunrise, .5 noon, .75 sunset. A full day takes DAY_LEN seconds.
-const DAY_LEN=480;let tod=.36,NIGHT=0,LIT=[1,1,1],FOGC=[.92,.92,.84],skyTimer=0;
+const DAY_LEN=480;let tod=.36,DAYK=1,NIGHT=0,LIT=[1,1,1],FOGC=[.92,.92,.84],skyTimer=0;
 const SKYK=[[0,'#0e1833','#1b2850','#2f3c66',[.34,.4,.64],[.13,.17,.29],1],
  [.19,'#16234a','#33427a','#6c5d86',[.42,.45,.68],[.24,.25,.38],.9],
  [.26,'#6f8fc0','#e3a994','#f7cf9c',[1,.8,.7],[.9,.78,.7],.25],
- [.34,'#8fc3d6','#b9dade','#efead4',[1,.97,.93],[.92,.91,.84],0],
- [.66,'#8fc3d6','#b9dade','#efead4',[1,1,1],[.92,.92,.84],0],
+ [.34,'#6eaed6','#a8d2e4','#e2ece4',[1,.97,.93],[.84,.9,.91],0,1],
+ [.66,'#6eaed6','#a8d2e4','#e2ece4',[1,1,1],[.84,.9,.91],0,1],
  [.735,'#6c82b6','#e49a76','#f4b674',[1,.78,.6],[.93,.74,.6],.2],
  [.81,'#24305e','#55467a','#9c5e78',[.5,.47,.68],[.36,.3,.44],.75],
  [1,'#0e1833','#1b2850','#2f3c66',[.34,.4,.64],[.13,.17,.29],1]];
 const lerpA=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function skyState(t){for(let i=0;i<SKYK.length-1;i++){const A=SKYK[i],B=SKYK[i+1];if(t>=A[0]&&t<=B[0]){const k=(t-A[0])/(B[0]-A[0]),s=k*k*(3-2*k);
-  return{top:lerpA(hex(A[1]),hex(B[1]),s),mid:lerpA(hex(A[2]),hex(B[2]),s),bot:lerpA(hex(A[3]),hex(B[3]),s),lit:lerpA(A[4],B[4],s),fog:lerpA(A[5],B[5],s),night:A[6]+(B[6]-A[6])*s}}}return null}
+  return{top:lerpA(hex(A[1]),hex(B[1]),s),mid:lerpA(hex(A[2]),hex(B[2]),s),bot:lerpA(hex(A[3]),hex(B[3]),s),lit:lerpA(A[4],B[4],s),fog:lerpA(A[5],B[5],s),night:A[6]+(B[6]-A[6])*s,day:(A[7]||0)+((B[7]||0)-(A[7]||0))*s}}}return null}
 const css=c=>`rgb(${c.map(v=>Math.round(clamp(v,0,1)*255)).join(',')})`;
 const PHASES=[['清晨','Dawn',.27],['白天','Day',.45],['黄昏','Dusk',.74],['夜晚','Night',.95]];
 function phaseName(){const t=tod;return t<.22||t>=.82?PHASES[3]:t<.31?PHASES[0]:t<.7?PHASES[1]:PHASES[2]}
-function tickTime(dt){tod=(tod+dt/DAY_LEN)%1;const S=skyState(tod);NIGHT=S.night;LIT=S.lit;FOGC=S.fog;
+function tickTime(dt){tod=(tod+dt/DAY_LEN)%1;const S=skyState(tod);NIGHT=S.night;DAYK=S.day;LIT=S.lit;FOGC=S.fog;
   skyTimer-=dt;if(skyTimer<=0){skyTimer=.25;const sun=sunPos();const warm=Math.max(0,1-Math.abs(Math.sin((tod-.25)*Math.PI*2))*2.2)*(1-NIGHT*.6);
     document.getElementById('sky').style.background=`radial-gradient(55% 32% at ${tod<.5?72:28}% 66%,rgba(255,196,140,${(warm*.75).toFixed(2)}),rgba(255,196,140,0) 70%),linear-gradient(${css(S.top)} 0%,${css(S.mid)} 42%,${css(S.bot)} 66%,${css(S.bot)} 100%)`;
     const ph=phaseName();btnTime.textContent=T(ph[0],ph[1])}}
@@ -2626,7 +2628,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;DT=
   tickTime(dt);selectKitchen();movePlayer(dt);tickItems(dt);tickUse(dt);tickKitchen(dt);tickFeast(dt);for(const v of villagers)updVillager(v,dt);updEnc(dt);updDance(dt);separate(dt);
   tickLanterns(dt);emitters(dt);updParts(dt);camUpdate(dt);build(dt);hud(dt);tickMirror();
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(U.vp,false,VP);gl.uniform3fv(U.cam,camPos);gl.uniform3fv(U.fogc,FOGC);gl.uniform3fv(U.lit,LIT);gl.uniform2fv(U.foc,[player.x,player.z]);gl.uniform2fv(U.fog,[70,250]);
+  gl.uniformMatrix4fv(U.vp,false,VP);gl.uniform3fv(U.cam,camPos);gl.uniform3fv(U.fogc,FOGC);gl.uniform3fv(U.lit,LIT);gl.uniform1f(U.dayk,DAYK);gl.uniform2fv(U.foc,[player.x,player.z]);gl.uniform2fv(U.fog,[70,250]);
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
   gl.bindVertexArray(terrain.vao);gl.bindTexture(gl.TEXTURE_2D,groundTex);gl.uniform1i(U.mode,3);gl.drawElements(gl.TRIANGLES,terrain.n,gl.UNSIGNED_INT,0);gl.bindVertexArray(vao);
   drawBatch(BO,atlasTex,0);
