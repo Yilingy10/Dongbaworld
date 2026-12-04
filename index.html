@@ -1396,9 +1396,9 @@ let outfit=Object.assign({hat:null,top:null,bottom:null,feet:null,extra:null,col
 const CLOTH_COLS=['#c8401a','#d99a1a','#1f6f8a','#2f8f6a','#c2407a','#6b3d8a','#6b3d1c','#1d1b17'];
 const IMG={};function gimg(g){if(!IMG[g]){const im=new Image();im.src=`glyphs/${g}.png`;IMG[g]=im;im.onload=()=>{dollDirty=true}}return IMG[g]}
 let dollDirty=true;
-function tinted(g,col,crop){const im=gimg(g);if(!im.complete||!im.naturalWidth)return null;const sx=crop?Math.round(im.naturalWidth*crop[0]):0,sw=crop?Math.round(im.naturalWidth*(crop[1]-crop[0])):im.naturalWidth;
+function tinted(g,col,crop,cut){const im=gimg(g);if(!im.complete||!im.naturalWidth)return null;const sx=crop?Math.round(im.naturalWidth*crop[0]):0,sw=crop?Math.round(im.naturalWidth*(crop[1]-crop[0])):im.naturalWidth;
   const c=document.createElement('canvas');c.width=sw;c.height=im.naturalHeight;const x=c.getContext('2d');
-  x.drawImage(im,sx,0,sw,im.naturalHeight,0,0,sw,im.naturalHeight);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c}
+  x.drawImage(im,sx,0,sw,im.naturalHeight,0,0,sw,im.naturalHeight);if(cut)for(const [a,b,c2,d] of cut)x.clearRect(a-sx,b,c2-a,d-b);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c}
 // paper-doll: clothing glyphs fitted to the body glyph's head, arms, hips and feet
 const ANAT={};
 function anatomy(g){if(ANAT[g])return ANAT[g];const im=gimg(g);if(!im.complete||!im.naturalWidth)return null;
@@ -1421,11 +1421,12 @@ function anatomy(g){if(ANAT[g])return ANAT[g];const im=gimg(g);if(!im.complete||
     let n=0,sx=0,sy=0,x0=W_,x1=0,y0=H_,y1=0;const lim=Math.round(top+Hh*.4);
     for(let y=top;y<lim;y++)for(let x=0;x<W_;x++){const i=y*W_+x;if(!out[i]&&!op(i)){n++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
     if(n>20)hole={cx:sx/n,cy:sy/n,w:x1-x0+1,h:y1-y0+1}}
-  return ANAT[g]={hole,W:W_,H:H_,top,bot,headW,headCx:hc?(hc[0]+hc[1])/2:W_*R.hx,neck,armY,armL,armR,hipY,hipX:R.hx*W_,feet:feet.length>=2?[feet[0],feet[feet.length-1]]:[W_*.3,W_*.7]}}
+  const nr=rows[Math.min(H_-1,Math.round(neck+(armY-neck)*.35))];
+  return ANAT[g]={hole,neckX:nr?(nr[0]+nr[1])/2:(hc?(hc[0]+hc[1])/2:W_/2),W:W_,H:H_,top,bot,headW,headCx:hc?(hc[0]+hc[1])/2:W_*R.hx,neck,armY,armL,armR,hipY,hipX:R.hx*W_,feet:feet.length>=2?[feet[0],feet[feet.length-1]]:[W_*.3,W_*.7]}}
 let DOLL_HW=0;const ROT={'P2762-2-02':Math.PI/2};
-const ADJ={'P2762-1-04':{s:2.1,dy:.3},'P2762-1-03':{dy:-.27},'P2764-2-05':{ax:.66,s:1.12,dy:-.15},
+const ADJ={'P2762-1-04':{s:2.1,dy:.3},'P2762-1-03':{dy:-.27},'P2764-2-05':{crop:[.3,1],cut:[[100,84,152,121]],ax:.46,s:.95,dy:-.17},
   'P2762-2-01':{dy:-.35},'P2764-3-04':{s:1.42,dx:.22,dy:-.3},'P2764-1-03':{dy:.4},'P2762-2-02':{dx:-.02,s:1.22,dy:-.12},'P2764-3-03':{dx:-.02,s:1.22,dy:-.12}};
-function drawPiece(ctx,g,col,cx,y,w,h,mode='top',fill=false){const hw=DOLL_HW;const J=ADJ[g]||{};const t=tinted(g,col,J.crop);if(!t)return;const rot=(ROT[g]||0)+(J.rot||0);cx+=(J.dx||0)*hw;y+=(J.dy||0)*hw;
+function drawPiece(ctx,g,col,cx,y,w,h,mode='top',fill=false){const hw=DOLL_HW;const J=ADJ[g]||{};const t=tinted(g,col,J.crop,J.cut);if(!t)return;const rot=(ROT[g]||0)+(J.rot||0);cx+=(J.dx||0)*hw;y+=(J.dy||0)*hw;
   const q=Math.abs(Math.sin(ROT[g]||0))>.5;const tw=q?t.height:t.width,th=q?t.width:t.height;let sx,sy;if(fill){sx=w/tw;sy=h/th}else{let s;if(w&&h)s=Math.min(w/tw,h/th);else if(w)s=w/tw;else s=h/th;sx=sy=s}if(J.s){sx*=J.s;sy*=J.s}const W2=tw*sx,H2=th*sy;if(J.ax)cx-=(J.ax-.5)*W2;
   const y0=mode==='top'?y:mode==='bottom'?y-H2:y-H2/2;ctx.save();ctx.translate(cx,y0+H2/2);ctx.rotate(rot);ctx.globalAlpha=.95;const dw=q?H2:W2,dh=q?W2:H2;ctx.drawImage(t,-dw/2,-dh/2,dw,dh);ctx.restore()}
 function drawDoll(ctx,cx,top,H,o={}){const base=o.base||player.base,dink=o.ink||playerInkHex,dface=o.face===undefined?(ME&&ME.face):o.face;const bi=tinted(base,dink),A=anatomy(base);if(!bi||!A)return false;
@@ -1445,7 +1446,7 @@ function drawDoll(ctx,cx,top,H,o={}){const base=o.base||player.base,dink=o.ink||
     if(e==='P2753-1-04'){drawPiece(ctx,e,col.extra,X(A.armL)+headW*.18,arm,headW*.75,headW*.5,'mid');drawPiece(ctx,e,col.extra,X(A.armR)-headW*.18,arm,headW*.75,headW*.5,'mid')}
     else if(e==='P2762-3-07')drawPiece(ctx,e,col.extra,headC+headW*.55,Y(A.top)+(A.neck-A.top)*sc*.6,headW*.6,headW*.6,'mid');
     else if(e==='P2762-2-05'||e==='P2762-2-06')drawPiece(ctx,e,col.extra,X(A.hipX),Y(A.hipY)-(A.hipY-A.armY)*sc*.45,armSpan*.5,headW*.45,'mid');
-    else drawPiece(ctx,e,col.extra,headC,Y(A.neck)+headW*.05,headW*.9,headW*.8,'top')}return true}
+    else drawPiece(ctx,e,col.extra,X(A.neckX),Y(A.neck)+headW*.05,headW*.9,headW*.8,'top')}return true}
 const dressEl=document.getElementById('dress'),mirrorEl=document.getElementById('mirror');
 const SLOTS=[['hat','帽','Hat'],['top','衣','Top'],['bottom','裙裤','Bottom'],['feet','鞋','Shoes'],['extra','饰','Extra']];
 let dressSlot='top';
@@ -1457,9 +1458,9 @@ function renderDress(){const WD=W.wardrobe;const g=dressSlot;
   <div class="dbody"><div class="dprev"><canvas id="dollCv" width="420" height="520"></canvas>
     <div class="drow"><button type="button" data-photo="1" class="hotbtn">${T('拍照','Take photo')}</button><button type="button" data-rand="1">${T('随机','Random')}</button><button type="button" data-clear="1">${T('全部脱下','Clear all')}</button></div></div>
   <div class="dside"><div class="tabs">${SLOTS.map(([k,lz,le])=>`<button type="button" data-slot="${k}" aria-pressed="${k===g}">${T(lz,le)}${outfit[k]?' ✓':''}</button>`).join('')}</div>
-    <div class="cgrid"><button type="button" data-pick="" class="${outfit[g]?'':'on'}"><span style="font-size:22px">∅</span><span>${T('不穿','None')}</span></button>${WD[g].map(id=>`<button type="button" data-pick="${id}" class="${outfit[g]===id?'on':''}"><img src="glyphs/${id}.png" alt="" class="${ADJ[id]&&ADJ[id].crop?'halfL':''}${ROT[id]?' rot90':''}"><span>${esc(GN(id))}</span></button>`).join('')}</div>
+    <div class="cgrid"><button type="button" data-pick="" class="${outfit[g]?'':'on'}"><span style="font-size:22px">∅</span><span>${T('不穿','None')}</span></button>${WD[g].map(id=>`<button type="button" data-pick="${id}" class="${outfit[g]===id?'on':''}"><img src="glyphs/${id}.png" alt="" class="${ADJ[id]&&ADJ[id].halfL?'halfL':''}${ROT[id]?' rot90':''}"><span>${esc(GN(id))}</span></button>`).join('')}</div>
     <div class="px muted" style="margin-top:8px">${T('颜色','Colour')}</div><div class="ccols">${CLOTH_COLS.map(c=>`<button type="button" data-col="${c}" style="background:${c}" aria-label="colour ${c}" aria-pressed="${outfit.col[g]===c}"></button>`).join('')}</div>
-    ${outfit[g]?(()=>{const q=info(outfit[g]);return `<div class="dinfo"><b>${esc(GN(outfit[g]))}</b><br><span class="muted">${outfit[g]} · ${T('东巴词典','Dongba dictionary')} · ${q.status==='Verified'?T('已核对','verified'):T('待核对','needs review')}</span></div>`})():''}
+    ${outfit[g]?(()=>{const q=info(outfit[g]);return `<div class="dinfo"><b>${esc(GN(outfit[g]))}</b><br><span class="muted">${T('东巴词典','Dongba dictionary')} · ${q.status==='Verified'?T('已核对','verified'):T('待核对','needs review')}</span></div>`})():''}
     <div class="px muted" style="margin-top:10px">${T('相册','Album')}</div><div class="album">${album().map((p,i)=>`<button type="button" data-ph="${i}"><img src="${p.src}" alt="photo ${i+1}"></button>`).join('')||`<span class="muted" style="font-size:13px">${T('还没有照片','No photos yet')}</span>`}</div>
   </div></div><div id="photoView"></div>`;
   dollDirty=true;paintDollCanvas()}
