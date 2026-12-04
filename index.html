@@ -50,7 +50,7 @@ button:focus-visible,.note-item:focus-visible{outline:3px solid var(--ember);out
 #pose img{width:56px;height:56px;object-fit:contain;background:var(--paper-2);border:2px solid var(--ink)}
 #pose .zh{font-size:20px;font-weight:900}
 #pose .id{font-family:var(--display);font-size:10px;color:var(--sage-deep)}
-#swatches{display:flex;gap:5px;margin-top:4px}
+#swatches{display:none!important}.dink{display:flex;align-items:center;gap:6px;margin:4px 0 2px}.dink button{width:22px;height:22px;padding:0;border:0;border-radius:50% 46% 52% 48%;box-shadow:0 0 0 1.5px rgba(59,55,50,.6);cursor:pointer}.dink button[aria-pressed=true]{box-shadow:0 0 0 2px #fffaf0,0 0 0 4px rgba(192,96,46,.85)}
 #held{display:flex;align-items:center;gap:4px;font-size:12.5px;margin-top:3px}#held:empty{display:none}#held img{width:24px;height:24px;border:0;background:none}
 #swatches button{width:18px;height:18px;border:2px solid var(--ink);padding:0}
 #swatches button[aria-pressed="true"]{outline:2px solid var(--ember);outline-offset:1px}
@@ -323,10 +323,44 @@ button:focus-visible,.note-item:focus-visible{outline:3px solid var(--ember);out
 body[data-lang="zh"] #banner,body[data-lang="zh"] #banner b,body[data-lang="zh"] #pose,body[data-lang="zh"] #pose .zh,body[data-lang="zh"] #pose .px,body[data-lang="zh"] #held{font-family:"DotGothic16","Silkscreen",monospace!important}
 #pose .zh{font-size:19px}#banner{font-size:15px}
 
+
+/* ---------- villagers: create / faces ---------- */
+.vface{display:block;width:52px;height:52px;border-radius:50% 46% 52% 48%/48% 52% 47% 51%;background:#fbf5e6;object-fit:cover;box-shadow:0 0 0 2px rgba(59,55,50,.55),0 2px 6px rgba(40,30,15,.15)}
+.vface.big{width:168px;height:168px;box-shadow:0 0 0 2.5px rgba(59,55,50,.7),0 4px 14px rgba(40,30,15,.18)}
+#vc{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:rgba(240,233,214,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:auto}
+#vc h2{margin:0;font:400 26px var(--display);letter-spacing:.04em;color:var(--ink);text-align:center}
+body[data-lang="zh"] #vc h2{font:700 26px "Noto Sans SC",sans-serif;letter-spacing:.08em}
+#vc .vcface{position:relative;display:flex;align-items:center;gap:14px}
+#vc .vcport{padding:10px;background:var(--pa) 0 0/100% 100% no-repeat,#f7efdb;border-radius:8px}
+.vctools{display:flex;flex-direction:column;gap:8px}.vctools.sm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+.vctools button,.vdtools button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50% 46% 52% 48%;background:var(--pd) 0 0/100% 100% no-repeat,#fbf7ec;color:var(--ink);cursor:pointer}
+.vctools.sm button{width:34px;height:34px}
+.vctools button.minor{width:32px;height:32px;opacity:.7;justify-self:center;margin-left:5px}.vctools.sm button.minor{width:28px;height:28px}
+.vctools svg,.vdtools svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vctools svg circle{fill:currentColor;stroke:none}.vctools [data-vf=photo] svg circle,.vctools [data-mf=photo] svg circle{fill:none;stroke:currentColor}
+.vctools button:hover,.vdtools button:hover{background-color:#fff3dd}
+#vcName,#meName{font:500 18px var(--body);color:var(--ink);text-align:center;width:min(280px,80vw);padding:10px 12px;border:0;outline:0;background:var(--pb) 0 0/100% 100% no-repeat,#fffaf0;border-radius:4px}
+#meName{font-size:16px;text-align:left;width:min(220px,48vw);padding:7px 10px}
+#vcName::placeholder{color:rgba(59,55,50,.4)}
+#vcName.shake{animation:vshake .35s}@keyframes vshake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.vcgo{font:400 14px var(--display);letter-spacing:.05em;padding:12px 22px;border:0;color:#fffaf0;background:var(--pa) 0 0/100% 100% no-repeat,#c0602e;border-radius:4px;cursor:pointer}
+body[data-lang="zh"] .vcgo{font:700 16px "Noto Sans SC",sans-serif}
+.vcgo.sm{padding:8px 14px;font-size:12px;width:auto!important}
+.vcnote{font-size:12px;color:rgba(59,55,50,.62);text-align:center;max-width:300px}
+.vclang{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));font:400 11px var(--display);padding:6px 10px;border:0;background:var(--pd) 0 0/100% 100% no-repeat,#fbf7ec;color:var(--ink);cursor:pointer}
+#vdraw{position:fixed;inset:0;z-index:31;display:none;align-items:center;justify-content:center;background:rgba(40,32,20,.35);padding:14px}
+#vdraw .vdbox{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--pa) 0 0/100% 100% no-repeat,#f7efdb;border-radius:8px;max-height:100%}
+#vdCv{width:min(340px,80vw,calc(100vh - 130px));aspect-ratio:1;height:auto;background:#fbf5e6;border-radius:50% 46% 52% 48%/48% 52% 47% 51%;box-shadow:inset 0 0 0 2px rgba(59,55,50,.25);touch-action:none;cursor:crosshair}
+.vdtools{display:flex;gap:8px;align-items:center}.vdtools button{width:40px;height:40px}.vdtools button[data-pad=clear],.vdtools button[data-pad=x]{width:auto;border-radius:4px;padding:0 10px;font:500 13px var(--body)}
+.vdtools button.vcgo{width:auto;border-radius:4px;padding:0 16px;color:#fffaf0;background:var(--pa) 0 0/100% 100% no-repeat,#c0602e}.vdtools button[aria-pressed=true]{background-color:#ffe3c9;box-shadow:0 0 0 2px rgba(192,96,46,.6)}
+.dme{display:flex;align-items:center;gap:12px;margin:6px 0 2px}.dme .vface{width:62px;height:62px}.dmeR{display:flex;flex-direction:column;gap:6px}
+.dme .vrm{width:auto!important;height:auto!important;border-radius:3px!important;padding:4px 8px!important;font:500 11px var(--body)!important;color:rgba(110,60,40,.85)!important;background:transparent!important;text-decoration:underline;margin-left:6px}
+#mirrorMe{display:flex;align-items:center;gap:6px;margin-top:4px}#mirrorMe .vface{width:30px;height:30px}#mirrorMe span{font:600 13px var(--body);color:var(--ink);text-shadow:0 0 5px rgba(255,250,235,.95),0 0 2px #fff}
+#card .vhead{display:flex;align-items:center;gap:12px;margin:4px 0 2px}#card .vhead .vface{width:58px;height:58px}
 /* ---------- touch / phone ---------- */
 @media (max-height:520px){#study .spaper{width:min(440px,100%,max(250px,calc(100vh - 70px)))}#study .sgrid{max-height:none}}
 @media (max-width:600px){#stars .sbody{flex-direction:column}#stars .sinfo{width:auto!important;max-height:30vh}#stars .scopewrap{min-height:300px}}
-body.uiopen #joy,body.uiopen #tbtns,body.uiopen #prompt{display:none!important}
+body.cardopen #prompt,body.uiopen #joy,body.uiopen #tbtns,body.uiopen #prompt{display:none!important}
 body.touch .modal{padding:16px 14px!important}body.touch .modal>.close,body.touch #dress .close,body.touch #stars .close{top:12px!important;right:12px!important}
 
 #joy,#tbtns{display:none}
@@ -388,6 +422,7 @@ body.touch #card{top:calc(52px + env(safe-area-inset-top));max-height:calc(100% 
   <div id="swatches" aria-label="Your ink colour"></div><div id="held"></div></div>
 </div>
 <div id="prompt" class="frame"></div>
+<div id="vc" role="dialog" aria-label="Create Your Villager"></div><div id="vdraw" role="dialog" aria-label="Draw a face"></div>
 <div id="joy" aria-hidden="true"><i></i></div>
 <div id="tbtns"><button type="button" id="tbDrop" class="tb"></button><button type="button" id="tbSit" class="tb"></button><button type="button" id="tbJump" class="tb big"></button></div>
 <div id="banner" aria-live="polite"></div>
@@ -400,7 +435,7 @@ body.touch #card{top:calc(52px + env(safe-area-inset-top));max-height:calc(100% 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div id="music" class="modal" role="dialog" aria-label="Music room"></div>
 <div id="study" class="modal" role="dialog" aria-label="Study desk"></div>
-<div id="mirror" aria-label="Mirror"><canvas width="360" height="360"></canvas><div class="px" id="lbMirror"></div></div>
+<div id="mirror" aria-label="Mirror"><canvas width="360" height="360"></canvas><div class="px" id="lbMirror"></div><div id="mirrorMe"></div></div>
 <div id="loading"><div class="frame" id="loadMsg">…</div></div>
 
 <script>
@@ -791,7 +826,7 @@ function spawnVillagers(){
   for(let i=0;i<9;i++){const [base,h]=BASES[i%BASES.length];let x,z;do{x=rr(-22,26);z=rr(-22,28)}while(blocked(x,z)||Math.hypot(x-player.x,z-player.z)<4||inAnyPlot(x,z,.5));
     const home=HOUSES[i%HOUSES.length];
     const v=newChar({id:i+1,base,h:h*rr(.94,1.06),x,z,inkH:pick(PEOPLE_INK),home:[home[1],home[2]+3.6],spd:rr(2.4,3)});
-    Object.defineProperty(v,'name',{get(){return this.id===1?'Yiling':T('村民 '+this.id,'Villager '+this.id)}});chars.push(v);villagers.push(v)}
+    Object.defineProperty(v,'name',{get(){return this.vis?this.vis.name:(this.id===1&&this.builtin!==false)?'Yiling':T('村民 '+this.id,'Villager '+this.id)}});chars.push(v);villagers.push(v)}
 }
 const POSE_H={sit:.82,sleep:.8,jump:1,dance:1.05,bend:.95,ride:1.45,cart:1.3,hug:1};
 
@@ -802,7 +837,7 @@ const MOVEKEY=()=>JOY.m>.18||['w','a','s','d','arrowup','arrowdown','arrowleft',
 function doJump(){if(player.y<=0&&!player.locked){player.vy=6.2;player.sit=false}}
 function doSit(){if(!player.locked)player.sit=!player.sit}
 function doDrop(){if(player.held&&!player.act){if(player.held.kind==='standee')putAnimalDown();else{logLine(player.held.g,`放下了 ${info(player.held.g).zh} · put down the ${info(player.held.g).en}`);dropItem(player)}}}
-addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button'))return;const k=e.key.toLowerCase();keys.add(k);
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,input,textarea'))return;const k=e.key.toLowerCase();keys.add(k);
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   if(k===' ')doJump();
   if(k==='c')doSit();
@@ -971,7 +1006,7 @@ function separate(dt){for(let i=0;i<chars.length;i++)for(let j=i+1;j<chars.lengt
   if(!b.isPlayer&&b.state!=='dance'&&!blocked(b.x+ux*push,b.z+uz*push)){b.x+=ux*push;b.z+=uz*push}}}
 
 // ================= encounters =================
-const NZ=c=>c.isPlayer?'你':c.id===1?'Yiling':'村民 '+c.id,NE=c=>c.isPlayer?'you':c.id===1?'Yiling':'Villager '+c.id;
+const NZ=c=>c.isPlayer?'你':c.vis?c.vis.name:(c.id===1&&c.builtin!==false)?'Yiling':'村民 '+c.id,NE=c=>c.isPlayer?'you':c.vis?c.vis.name:(c.id===1&&c.builtin!==false)?'Yiling':'Villager '+c.id;
 const pairCd=new Map();const pairKey=(a,b)=>[NE(a),NE(b)].sort().join('|');
 const ENC={
   meeting:{zh:'相见',en:'meeting',dur:4.2,g:'meeting'},
@@ -1406,7 +1441,7 @@ function openDress(){closeCard();notesEl.style.display='none';starEl.style.displ
 function renderDress(){const WD=W.wardrobe;const g=dressSlot;
   dressEl.innerHTML=`<button class="close" type="button" aria-label="Close" data-x="1">×</button>
   <div class="dhead"><div class="px muted">${T('换装','Dress-up')}</div><div class="zh">${T('给你的角色换衣服','Dress your character')}</div>
-  <p>${T('站到镜子前面可以看到你穿的样子。','Stand in front of the mirror to see your outfit.')}</p></div>
+  <p>${T('站到镜子前面可以看到你穿的样子。','Stand in front of the mirror to see your outfit.')}</p>${meBlock()}<div class="dink"><span class="px muted">${T('墨色','Ink')}</span>${PLAYER_SWATCHES.map(h=>`<button type="button" data-ink="${h}" style="background:${h}" aria-label="ink ${h}" aria-pressed="${h===playerInkHex}"></button>`).join('')}</div></div>
   <div class="dbody"><div class="dprev"><canvas id="dollCv" width="420" height="520"></canvas>
     <div class="drow"><button type="button" data-photo="1" class="hotbtn">${T('拍照','Take photo')}</button><button type="button" data-rand="1">${T('随机','Random')}</button><button type="button" data-clear="1">${T('全部脱下','Clear all')}</button></div></div>
   <div class="dside"><div class="tabs">${SLOTS.map(([k,lz,le])=>`<button type="button" data-slot="${k}" aria-pressed="${k===g}">${T(lz,le)}${outfit[k]?' ✓':''}</button>`).join('')}</div>
@@ -1732,6 +1767,183 @@ function info(g){return W.glyph_info[g]}
 function label(o){if(o.kind==='bonfire')return T('篝火','the bonfire');if(o.kind==='pot')return T('锅 · 做饭的地方','the cooking pot');if(o.kind==='table')return T(`桌子 · ${o.dishes.length}/4 道菜`,`the table · ${o.dishes.length}/4 dishes`);if(o.isPlayer)return T('你 · '+doingText(o).zh,'you · '+doingText(o).en);if(o.base)return T(`${o.name} · ${doingText(o).zh}`,`${o.name} · ${doingText(o).en}`);return GN(o.g)}
 
 // ================= cards =================
+// ================= 访客村民 shared villagers (asynchronous: people leave, their villagers stay) =================
+// Fill these two in to switch on the shared world (Supabase → Project Settings → API).
+const SHARED={url:'',key:''};
+const NET={
+  on:()=>!!(SHARED.url&&SHARED.key),
+  h(){const h={'apikey':SHARED.key,'Content-Type':'application/json'};if(!/^sb_/.test(SHARED.key))h.Authorization='Bearer '+SHARED.key;return h},
+  async list(){const r=await fetch(SHARED.url.replace(/\/$/,'')+'/rest/v1/villagers?select=id,name,face,pinned&order=updated_at.desc&limit=400',{headers:this.h()});if(!r.ok)throw new Error('list '+r.status);return r.json()},
+  async rpc(fn,body){const r=await fetch(SHARED.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:this.h(),body:JSON.stringify(body)});if(!r.ok)throw new Error(fn+' '+r.status)},
+  save(me){return this.rpc('dw_save_villager',{p_id:me.id,p_key:me.k,p_name:me.name,p_face:JSON.stringify(me.face)})},
+  remove(me){return this.rpc('dw_remove_villager',{p_id:me.id,p_key:me.k})}
+};
+let ME=store.get('dw.me',null);if(ME&&!(ME.id&&ME.k&&ME.face))ME=null;
+const hexId=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let saveT=0;
+function saveMe(push){store.set('dw.me',ME);if(push&&NET.on()){clearTimeout(saveT);saveT=setTimeout(()=>NET.save(ME).catch(e=>console.warn(e)),700)}}
+function cleanFace(f){if(typeof f==='string'){try{f=JSON.parse(f)}catch(e){return null}}
+  if(!f||typeof f!=='object')return null;if(f.t==='gen'&&Number.isFinite(+f.s))return{t:'gen',s:(+f.s)>>>0};
+  if(f.t==='img'&&typeof f.d==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(f.d)&&f.d.length<70000)return{t:'img',d:f.d};return null}
+
+// ---- random stick-figure faces: a seed picks a few simple hand-drawn parts ----
+function srand(seed){let s=(seed>>>0)||7;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]>>>0;
+function drawGenFace(x,seed,S){const R=srand(seed);for(let i=0;i<5;i++)R();const r=(a,b)=>a+R()*(b-a),ch=a=>a[Math.floor(R()*a.length)],P=p=>R()<p;
+  x.clearRect(0,0,S,S);x.save();x.scale(S/100,S/100);x.lineCap='round';x.lineJoin='round';const ink='#2b2620';
+  const line=(pts,w=2.3,close=false)=>{for(let pass=0;pass<2;pass++){const j=pass?.55:.25;x.beginPath();x.lineWidth=pass?w*.45:w;x.strokeStyle=pass?'rgba(43,38,32,.5)':ink;
+      pts.forEach(([a,b],i)=>{const px=a+r(-j,j),py=b+r(-j,j);i?x.lineTo(px,py):x.moveTo(px,py)});if(close)x.closePath();x.stroke()}};
+  const curve=(f,n,w,close)=>{const p=[];for(let i=0;i<=n;i++)p.push(f(i/n));line(p,w,close)};
+  const dot=(a,b,rad)=>{x.fillStyle=ink;x.beginPath();x.ellipse(a+r(-.3,.3),b+r(-.3,.3),rad*r(.85,1.1),rad*r(.85,1.1),r(0,3),0,7);x.fill()};
+  const circ=(a,b,rad,w=1.8)=>curve(t=>[a+Math.cos(t*6.3)*rad,b+Math.sin(t*6.3)*rad],14,w,true);
+  const cx=50+r(-1.5,1.5),cy=r(53,57),shape=ch(['round','egg','pear','square','wide','round']);let rx=r(24,29),ry=r(28,33);if(shape==='wide'){rx*=1.12;ry*=.9}
+  const sq=shape==='square'?r(.3,.55):0,ph=r(0,6);
+  const fr=t=>{const a=t*Math.PI*2,ux=Math.cos(a),uy=Math.sin(a);let k=1;if(sq){const p=2+sq*6;k=Math.pow(Math.pow(Math.abs(ux),p)+Math.pow(Math.abs(uy),p),-1/p)}
+    let X=ux*k*rx,Y=uy*k*ry;if(shape==='egg')X*=uy>0?1-.2*uy:1;if(shape==='pear')X*=uy<0?1+.14*uy:1+.06*uy;const w=1+Math.sin(a*3+ph)*.02;return[cx+X*w,cy+Y*w]};
+  const top=cy-ry;
+  // hair / headdress behind the head
+  const hair='none';
+  if(hair==='side'){for(const s of[-1,1])line([[cx+s*rx*.92,cy-ry*.5],[cx+s*(rx+r(2,5)),cy+r(2,10)],[cx+s*(rx+r(1,4)),cy+ry*r(.5,.8)]],2)}
+  // face
+  x.fillStyle='#fbf5e6';x.beginPath();for(let i=0;i<=48;i++){const[a,b]=fr(i/48);i?x.lineTo(a,b):x.moveTo(a,b)}x.fill();
+  if(P(.5)){for(const s of[-1,1]){const ey=cy+r(-3,3);curve(t=>[cx+s*(rx+2.2*Math.sin(t*Math.PI)),ey-5+t*10],6,1.9)}}
+  curve(fr,48,2.6,true);
+  if(hair==='spikes'){const n=ch([3,4,5]);for(let i=0;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*r(.28,.36),[bx,by]=fr((a/(Math.PI*2)+1)%1);line([[bx,by],[bx+Math.cos(a)*r(7,11),by+Math.sin(a)*r(7,11)]],2.2)}}
+  if(hair==='tuft'){const b=top+.5;curve(t=>{const a=t*5.2;return[cx+Math.sin(a)*(1+t*5),b-t*9-Math.cos(a)*(1+t*3)]},18,2)}
+  if(hair==='bun'){circ(cx+r(-3,3),top-6,r(4.5,6),2.1)}
+  if(hair==='crown'){for(const s of[-1,0,1]){const bx=cx+s*rx*.45,[,by]=fr(((-Math.PI/2+s*.45)/(Math.PI*2)+1)%1);line([[bx,by+1],[bx+s*3,by-9]],1.9);dot(bx+s*3,by-10.5,1.6)}}
+  if(hair==='cap'){curve(t=>{const a=Math.PI+t*Math.PI;return[cx+Math.cos(a)*rx*.95,top+ry*.42+Math.sin(a)*ry*.55]},16,2.3);line([[cx-rx*1.05,top+ry*.42],[cx+rx*(P(.5)?1.35:1.05),top+ry*.42]],2.3)}
+  if(hair==='bangs'){const n=ch([4,5,6]),y0=top+ry*.32,pts=[];for(let i=0;i<=n;i++){const xx=cx-rx*.72+i*rx*1.44/n;pts.push([xx,y0+(i%2?r(4,7):0)])}line(pts,2)}
+  if(hair==='curls'){for(let i=0;i<ch([3,4]);i++){const a=-Math.PI/2+r(-.9,.9),[bx,by]=fr((a/(Math.PI*2)+1)%1);circ(bx,by-2,r(2.5,3.6),1.7)}}
+  // eyes
+  const ey=cy-r(1,7),ex=r(8.5,13),eye=ch(['dot','dot','ring','line','happy','oval','sleepy','wink','big']);
+  for(const s of[-1,1]){const a=cx+s*ex,b=ey+r(-.8,.8);
+    if(eye==='dot')dot(a,b,r(1.9,2.6));
+    else if(eye==='ring'){circ(a,b,r(3.2,4.2),1.7);dot(a+r(-.6,.6),b+r(-.4,.6),1.3)}
+    else if(eye==='line')line([[a-3,b],[a+3,b+r(-.5,.5)]],2.2);
+    else if(eye==='happy')curve(t=>[a-3.4+t*6.8,b+1.5-Math.sin(t*Math.PI)*3.6],8,2.1);
+    else if(eye==='oval'){x.fillStyle=ink;x.beginPath();x.ellipse(a,b,1.8,3.2,0,0,7);x.fill()}
+    else if(eye==='sleepy')curve(t=>[a-3.4+t*6.8,b-1+Math.sin(t*Math.PI)*2.6],8,2.1);
+    else if(eye==='wink'){if(s<0)dot(a,b,2.3);else curve(t=>[a-3.4+t*6.8,b+1.5-Math.sin(t*Math.PI)*3.2],8,2.1)}
+    else if(eye==='big'){circ(a,b,r(4.2,5.2),1.8);dot(a+s*.8,b+.8,2)}}
+  // brows
+  const brow=ch(['none','none','flat','slant','arch','worried']);
+  if(brow!=='none')for(const s of[-1,1]){const a=cx+s*ex,b=ey-r(6,8.5);
+    if(brow==='flat')line([[a-3.5,b],[a+3.5,b]],1.8);
+    if(brow==='slant')line([[a-3.5*s,b-1.6],[a+3.5*s,b+1.2]],1.8);
+    if(brow==='arch')curve(t=>[a-3.8+t*7.6,b+1-Math.sin(t*Math.PI)*2.4],6,1.8);
+    if(brow==='worried')line([[a-3.5*s,b+1.4],[a+3.5*s,b-1.4]],1.8)}
+  // nose
+  const nose=ch(['none','dots','L','line','hook','round','none']),ny=ey+r(8,11);
+  if(nose==='dots'){dot(cx-1.6,ny,1);dot(cx+1.6,ny,1)}
+  if(nose==='L'){const s=P(.5)?1:-1;line([[cx,ny-6],[cx-s*.4,ny],[cx+s*3,ny]],1.9)}
+  if(nose==='line')line([[cx,ny-5],[cx+r(-.5,.5),ny]],1.9);
+  if(nose==='hook')curve(t=>[cx+Math.sin(t*3.6)*2.6,ny-5+t*6],8,1.9);
+  if(nose==='round')curve(t=>{const a=Math.PI*.15+t*Math.PI*.7;return[cx+Math.cos(a)*3,ny-1.5+Math.sin(a)*2.4]},8,1.9);
+  // mouth
+  const my=Math.min(cy+ry*.62,ny+r(7,10)),mw=r(5,9),mouth=ch(['smile','smile','line','o','wavy','open','smirk','grin','tiny']);
+  if(mouth==='smile')curve(t=>[cx-mw+t*mw*2,my+Math.sin(t*Math.PI)*r(2.5,4)],10,2.2);
+  if(mouth==='line')line([[cx-mw*.8,my],[cx+mw*.8,my+r(-.8,.8)]],2.2);
+  if(mouth==='o')circ(cx,my+1,r(2,3),2);
+  if(mouth==='wavy')curve(t=>[cx-mw+t*mw*2,my+Math.sin(t*Math.PI*3)*1.3],14,2);
+  if(mouth==='open'){x.fillStyle='rgba(192,96,46,.35)';x.beginPath();x.moveTo(cx-mw,my);x.quadraticCurveTo(cx,my+mw*1.1,cx+mw,my);x.closePath();x.fill();line([[cx-mw,my],[cx+mw,my]],2);curve(t=>[cx-mw+t*mw*2,my+Math.sin(t*Math.PI)*mw*.55],10,2)}
+  if(mouth==='smirk')curve(t=>[cx-mw*.6+t*mw*1.6,my+Math.sin(t*Math.PI*.9)*(t>.5?-1:2)],10,2.1);
+  if(mouth==='grin'){curve(t=>[cx-mw+t*mw*2,my+Math.sin(t*Math.PI)*3.6],10,2.1);line([[cx-mw*.75,my+1.2],[cx+mw*.75,my+1.2]],1.4)}
+  if(mouth==='tiny')curve(t=>[cx-2.5+t*5,my+Math.sin(t*Math.PI)*1.6],6,2);
+  // little marks
+  if(P(.4)){x.fillStyle='rgba(214,120,80,.28)';for(const s of[-1,1]){x.beginPath();x.ellipse(cx+s*(ex+3.5),ey+r(8,10),r(3.5,4.6),r(2.4,3),0,0,7);x.fill()}}
+  if(P(.18))for(let i=0;i<5;i++)dot(cx+(i%2?1:-1)*(ex+r(1,5)),ey+r(6,10),.6);
+  if(P(.12))for(const s of[-1,1])for(let k=0;k<3;k++)line([[cx+s*(ex+2+k*2),ey+7],[cx+s*(ex+3+k*2),ey+10]],1.1);
+  if(P(.1))dot(cx+r(-12,12),cy+r(4,12),.9);
+  x.restore()}
+const FACE_URL=new Map();
+function faceURL(f){f=cleanFace(f);if(!f)return'';if(f.t==='img')return f.d;const k=f.s;if(FACE_URL.has(k))return FACE_URL.get(k);
+  const c=document.createElement('canvas');c.width=c.height=192;drawGenFace(c.getContext('2d'),f.s,192);const u=c.toDataURL('image/png');FACE_URL.set(k,u);return u}
+const faceImg=(f,cls='vface')=>{const u=faceURL(f);return u?`<img class="${cls}" src="${u}" alt="">`:''};
+
+// ---- small hand-drawn icons ----
+const ICO={
+  dice:'<svg viewBox="0 0 24 24"><path d="M5.2 4.6 Q12 4 18.8 4.9 Q19.6 12 19.1 19.2 Q12 19.9 4.8 19.3 Q4.3 12 5.2 4.6Z"/><circle cx="8.6" cy="8.5" r="1.2"/><circle cx="12.1" cy="12" r="1.2"/><circle cx="15.5" cy="15.4" r="1.2"/></svg>',
+  pen:'<svg viewBox="0 0 24 24"><path d="M4.5 19.6 L6 14.8 L16.4 4.4 Q18.3 3.9 19.7 5.6 Q20 7.4 19.4 7.8 L9.1 18.2 Z"/><path d="M14.6 6.3 L17.8 9.4"/><path d="M6 14.8 L9.1 18.2"/></svg>',
+  cam:'<svg viewBox="0 0 24 24"><path d="M3.6 8.1 Q3.4 6.7 5 6.6 L8 6.5 L9.6 4.4 L14.6 4.5 L16 6.6 L19.2 6.6 Q20.7 6.8 20.5 8.3 L20.3 18 Q20.2 19.3 18.8 19.4 L5.1 19.5 Q3.7 19.3 3.8 17.9 Z"/><circle cx="12" cy="12.6" r="3.6"/></svg>',
+  erase:'<svg viewBox="0 0 24 24"><path d="M9 19.5 L4.3 14.8 L13.6 5.3 L19.3 11 L11 19.5 Z"/><path d="M8.6 10.2 L14.2 15.9"/><path d="M11.4 19.5 L20 19.4"/></svg>'
+};
+
+// ---- create / edit UI ----
+const vcEl=document.getElementById('vc'),vdEl=document.getElementById('vdraw');
+let draftFace=null,removeArm=0;
+function renderCreate(){if(!draftFace)draftFace={t:'gen',s:newSeed()};
+  vcEl.innerHTML=`<button type="button" class="vclang" data-vlang="1">${LANG==='zh'?'EN':'中文'}</button>
+  <h2>${T('创建你的村民','Create Your Villager')}</h2>
+  <div class="vcface"><div class="vcport">${faceImg(draftFace,'vface big')}</div>
+    <div class="vctools"><button type="button" data-vf="rand" title="${T('换一张脸','New face')}" aria-label="${T('换一张脸','New face')}">${ICO.dice}</button><button type="button" data-vf="draw" title="${T('自己画','Draw')}" aria-label="${T('自己画','Draw')}">${ICO.pen}</button><button type="button" data-vf="photo" class="minor" title="${T('上传照片','Photo')}" aria-label="${T('上传照片','Photo')}">${ICO.cam}</button></div></div>
+  <input id="vcName" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${T('名字','Display Name')}" value="${esc(document.getElementById('vcName')?.value||'')}">
+  <button type="button" class="vcgo" data-vgo="1">${T('进入东巴世界','Enter Dongba World')}</button>
+  <div class="vcnote">${T('你的村民可能会出现在其他访客的世界里。','Your villager may appear in other visitors’ worlds.')}</div>`}
+function showCreate(){draftFace=null;renderCreate();vcEl.style.display='flex';setTimeout(()=>{try{document.getElementById('vcName').focus({preventScroll:true})}catch(e){}},60)}
+function enterWorld(){const inp=document.getElementById('vcName'),name=inp.value.trim().replace(/\s+/g,' ').slice(0,24);
+  if(!name){inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.focus();return}
+  ME={id:hexId(10),k:hexId(16),name,face:draftFace};saveMe(false);if(NET.on())NET.save(ME).catch(e=>console.warn(e));
+  vcEl.style.display='none';vcEl.innerHTML='';assignVisitors();try{cv.focus()}catch(e){}}
+function pickPhoto(done){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(im.naturalWidth,im.naturalHeight);
+      x.fillStyle='#fbf5e6';x.fillRect(0,0,S,S);try{x.filter='saturate(.75) sepia(.18) contrast(1.04)'}catch(e){}
+      x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2*.8,m,m,0,0,S,S);URL.revokeObjectURL(u);done({t:'img',d:c.toDataURL('image/jpeg',.78)})};
+    im.onerror=()=>URL.revokeObjectURL(u);im.src=u};inp.click()}
+// tiny sketch pad: black pen, eraser, clear, ok
+let padDone=null;
+function openPad(done){padDone=done;vdEl.innerHTML=`<div class="vdbox"><canvas id="vdCv" width="480" height="480"></canvas>
+  <div class="vdtools"><button type="button" data-pad="pen" aria-pressed="true" aria-label="${T('笔','Pen')}">${ICO.pen}</button><button type="button" data-pad="erase" aria-pressed="false" aria-label="${T('橡皮','Eraser')}">${ICO.erase}</button>
+  <button type="button" data-pad="clear">${T('清空','Clear')}</button><span style="flex:1"></span><button type="button" data-pad="x">${T('取消','Cancel')}</button><button type="button" data-pad="ok" class="vcgo sm">${T('好了','Done')}</button></div></div>`;
+  vdEl.style.display='flex';const c=document.getElementById('vdCv'),x=c.getContext('2d');let mode='pen',last=null;
+  x.lineCap='round';x.lineJoin='round';
+  const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);last=pt(e);x.globalCompositeOperation=mode==='pen'?'source-over':'destination-out';x.strokeStyle='#211d18';x.fillStyle='#211d18';x.beginPath();x.arc(last[0],last[1],(mode==='pen'?7:26)/2,0,7);x.fill()};
+  c.onpointermove=e=>{if(!last)return;const p=pt(e);x.lineWidth=mode==='pen'?7+Math.random()*1.2:26;x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p};
+  c.onpointerup=c.onpointercancel=()=>{last=null};
+  vdEl.onclick=e=>{const b=e.target.closest('[data-pad]');if(!b)return;const k=b.dataset.pad;
+    if(k==='pen'||k==='erase'){mode=k;vdEl.querySelectorAll('[data-pad=pen],[data-pad=erase]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.pad===k))}
+    if(k==='clear')x.clearRect(0,0,c.width,c.height);
+    if(k==='x'){vdEl.style.display='none'}
+    if(k==='ok'){const S=160,o=document.createElement('canvas');o.width=o.height=S;const ox=o.getContext('2d');ox.fillStyle='#fbf5e6';ox.fillRect(0,0,S,S);ox.drawImage(c,0,0,S,S);
+      vdEl.style.display='none';padDone&&padDone({t:'img',d:o.toDataURL('image/png')})}}}
+vcEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.vlang){LANG=LANG==='zh'?'en':'zh';store.set('dw.lang',LANG);applyLang();renderCreate();return}
+  if(b.dataset.vgo){enterWorld();return}
+  const k=b.dataset.vf;if(k==='rand'){draftFace={t:'gen',s:newSeed()};renderCreate()}
+  if(k==='draw')openPad(f=>{draftFace=f;renderCreate()});
+  if(k==='photo')pickPhoto(f=>{draftFace=f;renderCreate()})});
+vcEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='vcName')enterWorld()});
+vcEl.addEventListener('keyup',e=>e.stopPropagation());vdEl.addEventListener('keydown',e=>e.stopPropagation());
+// the mirror (dress-up panel) is where you look at and change yourself
+function meBlock(){if(!ME)return'';return`<div class="dme">${faceImg(ME.face,'vface')}<div class="dmeR"><input id="meName" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="${esc(ME.name)}" aria-label="${T('名字','Display Name')}">
+  <div class="vctools sm"><button type="button" data-mf="rand" aria-label="${T('换一张脸','New face')}">${ICO.dice}</button><button type="button" data-mf="draw" aria-label="${T('自己画','Draw')}">${ICO.pen}</button><button type="button" data-mf="photo" class="minor" aria-label="${T('上传照片','Photo')}">${ICO.cam}</button>
+  <button type="button" data-mf="remove" class="vrm">${removeArm>Date.now()?T('再点一次删除','Tap again to remove'):T('删除我的村民','Remove My Villager')}</button></div></div></div>`}
+function refreshMe(){const el=dressEl.querySelector('.dme');if(el)el.outerHTML=meBlock();const m=document.getElementById('mirrorMe');if(m)m.innerHTML=ME?faceImg(ME.face,'vface')+`<span>${esc(ME.name)}</span>`:''}
+dressEl.addEventListener('click',e=>{const bi=e.target.closest('[data-ink]');if(bi){playerInkHex=bi.dataset.ink;store.set('dw.playerInk',playerInkHex);renderSwatches();dollDirty=true;dressEl.querySelectorAll('[data-ink]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.ink===playerInkHex));return}const b=e.target.closest('[data-mf]');if(!b||!ME)return;const k=b.dataset.mf;
+  const set=f=>{ME.face=f;saveMe(true);refreshMe()};
+  if(k==='rand')set({t:'gen',s:newSeed()});if(k==='draw')openPad(set);if(k==='photo')pickPhoto(set);
+  if(k==='remove'){if(removeArm>Date.now()){const old=ME;removeArm=0;if(NET.on())NET.remove(old).catch(e=>console.warn(e));ME=null;try{localStorage.removeItem('dw.me')}catch(e){}
+      dressEl.style.display='none';refreshMe();showCreate();assignVisitors()}else{removeArm=Date.now()+6000;refreshMe();setTimeout(refreshMe,6100)}}},true);
+dressEl.addEventListener('input',e=>{if(e.target.id!=='meName'||!ME)return;const n=e.target.value.trim().replace(/\s+/g,' ').slice(0,24);if(n){ME.name=n;saveMe(true);const m=document.getElementById('mirrorMe');if(m)m.querySelector('span').textContent=n}});
+dressEl.addEventListener('keydown',e=>{if(e.target.id==='meName')e.stopPropagation()});
+
+// ---- past visitors move into the existing villagers; Yiling (pinned) always keeps house no.1 ----
+let VISITORS=[];
+function assignVisitors(){const mine=ME&&ME.id;const pool=VISITORS.filter(p=>p.id!==mine);
+  const pinned=pool.filter(p=>p.pinned),rest=pool.filter(p=>!p.pinned);
+  for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}
+  const order=[...pinned,...rest];const selfPinned=VISITORS.some(p=>p.id===mine&&p.pinned);
+  for(const v of villagers)v.vis=null;
+  const v1=villagers.find(v=>v.id===1);v1.builtin=!selfPinned;
+  if(pinned.length){v1.vis=order.shift();v1.builtin=false}
+  for(const v of villagers){if(v.id===1||!order.length)continue;v.vis=order.shift()}
+  promptKey='~';renderLog()}
+async function loadVisitors(){if(!NET.on())return;
+  try{const rows=await NET.list();VISITORS=rows.map(r=>({id:String(r.id),name:String(r.name||'').slice(0,24),face:cleanFace(r.face),pinned:!!r.pinned})).filter(r=>r.name&&r.face);assignVisitors()}
+  catch(e){console.warn('shared villagers unavailable',e)}}
+
 // ================= 攻寨 war sandbox: every token, weapon, action and outcome is a dictionary glyph =================
 const warEl=document.getElementById('war');
 const UNITS={
@@ -2164,7 +2376,7 @@ function villagerCard(v){const d=doingText(v),n=v.needs;
   const bar=(zh,en,x)=>`<span>${T(zh,en)}</span><i><b style="width:${Math.round(x*100)}%"></b></i>`;
   const acts=[['meeting',T('打招呼','Say hello'),W.enc.meeting],['eat_together',T('一起吃饭','Eat together'),W.enc.eat_together],['mimic',T('一起跳','Dance'),W.act.sing_dance],['companions',T('结伴走','Walk together'),W.enc.companions],['kick',T('互相踢','Kick about'),W.enc.kick],['discuss',T('商量','Talk it over'),W.enc.discuss],['hand',T('手拉手','Hand in hand'),W.enc.hand],['race',T('赛跑','Race'),W.enc.race],['gift',T('送东西','Give a present'),W.enc.gift],['lift',T('抬起来','Lift up'),W.enc.lift],['argument',T('吵一架','Argue'),W.enc.fight],['sit_close',T('坐在一起','Sit together'),W.enc.sit_close]];
   return `<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${T('村民','Villager')}</div>
-  <div class="zh" style="font-size:24px">${esc(v.name)}</div><div class="en">${T(`用「${esc(GN(v.base))}」字做的角色`,`Made from the glyph “${esc(GN(v.base))}”`)} (${v.base})</div>
+  ${v.vis?`<div class="vhead">${faceImg(v.vis.face)}<div class="zh" style="font-size:24px">${esc(v.name)}</div></div>`:`<div class="zh" style="font-size:24px">${esc(v.name)}</div>`}<div class="en">${T(`用「${esc(GN(v.base))}」字做的角色`,`Made from the glyph “${esc(GN(v.base))}”`)} (${v.base})</div>
   <div class="doing"><img src="glyphs/${d.g}.png" alt=""><div><div class="px muted">${T('正在','Doing')}</div><div style="font-size:18px;font-weight:900">${esc(T(d.zh,d.en))}</div></div></div>
   <div class="needs">${bar('精力','Energy',n.energy)}${bar('饿','Hunger',n.hunger)}${bar('想找人','Social',n.social)}${bar('想玩','Fun',n.fun)}</div>
   <h4>${T('最近','Recently')}</h4><div style="font-size:13px">${v.hist.slice(-4).map(a=>esc(T((ACTIONS[a]||{}).zh||a,(ACTIONS[a]||{}).en||a))).join(' → ')||'—'}</div>
@@ -2228,7 +2440,7 @@ let kitIdx=-1;const goKitchen=()=>{kitIdx=(kitIdx+1)%KITCHENS.length;const pot=K
 document.getElementById('btnHome').onclick=()=>{if(player.inDance)leaveDance(player);if(player.enc)endEnc(player.enc);player.x=0;player.z=10;cam.targetYaw=Math.round(cam.yaw/(Math.PI*2))*Math.PI*2;cv.focus()};
 const CTRL={zh:`<div><b>WASD</b>走 · <b>Shift</b>跑 · <b>Space</b>跳 · <b>C</b>坐</div><div><b>F</b>互动 · <b>G</b>放下 · 点字看释义</div><div><b>Q</b><b>E</b>转向 · 右键拖动 · 滚轮缩放</div>`,
   en:`<div><b>WASD</b>move · <b>Shift</b>run · <b>Space</b>jump · <b>C</b>sit</div><div><b>F</b>interact · <b>G</b>drop · click glyphs</div><div><b>Q</b><b>E</b>turn · right-drag · wheel zoom</div>`};
-function applyLang(){document.body.dataset.lang=LANG;if(TOUCH)touchLabels();document.documentElement.lang=LANG==='en'?'en':'zh-CN';
+function applyLang(){document.body.dataset.lang=LANG;try{if(vcEl.style.display==='flex')renderCreate();refreshMe()}catch(e){}if(TOUCH)touchLabels();document.documentElement.lang=LANG==='en'?'en':'zh-CN';
   const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
   set('lbNotes',T('字形笔记','Notes'));set('btnHome',T('篝火','Bonfire'));
   set('btnLang',T('EN','中文'));document.getElementById('btnLang').setAttribute('aria-label',T('Switch to English','切换到中文'));
@@ -2288,7 +2500,8 @@ function hud(dt){
   else if(nearestItem(player,2)){const it=nearestItem(player,2);key='pick'+it.g+it.x;html='<b>'+KF()+'</b>'+esc(T(`捡起 ${info(it.g).zh}`,`Pick up the ${info(it.g).en}`))}
   else if(best){key='n'+(best.name||best.g)+best.x;html='<b>'+KF()+'</b>'+esc(T(`看看 ${label(best)}`,`Look at ${label(best)}`))}
   if(TOUCH){const hd=!!(player.held&&!player.act);if(hd!==tbtnsEl.classList.contains('held'))tbtnsEl.classList.toggle('held',hd);const so=!!player.sit;if(so!==tbSitEl.classList.contains('on'))tbSitEl.classList.toggle('on',so)}
-  if(TOUCH){const uo=notesEl.style.display==='block'||[dressEl,starEl,warEl,musEl,studyEl].some(m=>m.style.display==='flex')||!!document.querySelector('#recipes[style*="block"],#photoView[style*="flex"]');if(uo!==document.body.classList.contains('uiopen'))document.body.classList.toggle('uiopen',uo)}
+  if(TOUCH){const uo=notesEl.style.display==='block'||[dressEl,starEl,warEl,musEl,studyEl,vcEl,vdEl].some(m=>m.style.display==='flex')||!!document.querySelector('#recipes[style*="block"],#photoView[style*="flex"]');if(uo!==document.body.classList.contains('uiopen'))document.body.classList.toggle('uiopen',uo)}
+  if(TOUCH){const co=cardEl.style.display==='block';if(co!==document.body.classList.contains('cardopen'))document.body.classList.toggle('cardopen',co)}
   if(key&&TOUCH)key+='t';
   if(key!==promptKey){promptKey=key;promptEl.innerHTML=html;promptEl.style.display=key?'block':'none'}
   if(dance.on){const ph=dance.phase==='gather'?T('大家围过来','gathering'):T('跳舞中','dancing');const pr=dance.phase==='gather'?0:dance.t/42;
@@ -2326,10 +2539,10 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;DT=
   const img=new Image();img.src='atlas.png';await img.decode();
   atlasTex=makeTex(img);buildHeight();groundTex=makeTex(paintGround());buildTerrain();buildWater();
   buildWorld();moveObservatory();addLateStations();buildNightSky();COL=objs.filter(o=>o.collide&&!o.cart);for(const K of KITCHENS)COL.push({x:K.table.x,z:K.table.z,collide:1.3});spawnVillagers();
-  if(location.hash==='#debug')window.__dw={openDress:()=>openDress(),openStars:()=>openStars(),openRecipes:()=>openRecipes(KITCHENS[0]),notes:()=>document.getElementById('btnNotes').click(),get downloads(){return downloads},get parts(){return parts},get WATERQ(){return WATERQ},Hs:(x,z)=>Hs(x,z),openStudy:()=>openStudy(),get ST_(){return ST_},openMusic:()=>openMusic(),get MUS(){return MUS},cam,outfit,openWar:()=>openWar(),get WAR(){return WAR},renderDress:()=>renderDress(),setTod:v=>{tod=v;skyTimer=0},openDress:()=>openDress(),openStars:()=>openStars(),player,items,villagers,objs,table,pot,KITCHENS,interaction,pickAt:(x,y)=>pickAt(x,y),onF,startDance,get fireBoost(){return fireBoost},get time(){return time},get log(){return LOG}};
+  if(location.hash==='#debug')window.__dw={villagers,get ME(){return ME},vcard:v=>villagerCard(v),openDress:()=>openDress(),openStars:()=>openStars(),openRecipes:()=>openRecipes(KITCHENS[0]),notes:()=>document.getElementById('btnNotes').click(),get downloads(){return downloads},get parts(){return parts},get WATERQ(){return WATERQ},Hs:(x,z)=>Hs(x,z),openStudy:()=>openStudy(),get ST_(){return ST_},openMusic:()=>openMusic(),get MUS(){return MUS},cam,outfit,openWar:()=>openWar(),get WAR(){return WAR},renderDress:()=>renderDress(),setTod:v=>{tod=v;skyTimer=0},openDress:()=>openDress(),openStars:()=>openStars(),player,items,villagers,objs,table,pot,KITCHENS,interaction,pickAt:(x,y)=>pickAt(x,y),onF,startDance,get fireBoost(){return fireBoost},get time(){return time},get log(){return LOG}};
   gl.uniform1i(U.tex,0);gl.activeTexture(gl.TEXTURE0);
   const tryDl=()=>{try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{})}catch(e){}};tryDl();setTimeout(tryDl,2500);setTimeout(()=>{if(!downloads&&!(window.claude&&window.claude.use))downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data),el=document.createElement('a');el.href=u;el.download=filename;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}},3000);
-  applyLang();renderSwatches();resize();updateSeen();document.getElementById('loading').remove();logLine(W.roles.pot[0],'东西两座房子前面各有一个灶台，可以做饭 · There are two kitchens, one in front of a house on each side');cv.focus();requestAnimationFrame(frame);
+  applyLang();renderSwatches();resize();updateSeen();document.getElementById('loading').remove();refreshMe();loadVisitors();if(!ME)showCreate();logLine(W.roles.pot[0],'东西两座房子前面各有一个灶台，可以做饭 · There are two kitchens, one in front of a house on each side');cv.focus();requestAnimationFrame(frame);
 }catch(err){document.getElementById('loadMsg').textContent=T('世界加载失败：','The world could not load: ')+err;console.error(err)}})();
 })();
 </script>

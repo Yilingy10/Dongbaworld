@@ -19,3 +19,15 @@ Then open http://localhost:8000 in a browser. (Opening `index.html` directly fro
 - WASD — walk · Shift — run · Space — jump · C — sit
 - F — interact · G — put down · Q / E — turn · right-drag — look · scroll — zoom
 - Click any glyph to see its meaning
+
+## Shared villagers
+
+Every visitor creates a villager the first time they open the game. Past visitors then walk around other people's villages as NPCs.
+
+To switch the shared world on:
+
+1. Create a free project at supabase.com.
+2. Open **SQL Editor**, paste in `setup/supabase-setup.sql` and press **Run**.
+3. In **Project Settings → API**, copy the project URL and the publishable (anon) key into the `SHARED` line in `index.html`.
+
+Without these two values the game runs in local-only mode. To pin the author's villager into house no. 1 in every world, tick `pinned` on that row in the Table Editor.
