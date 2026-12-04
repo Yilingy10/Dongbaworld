@@ -361,7 +361,7 @@ body[data-lang="zh"] .vcgo{font:700 16px "Noto Sans SC",sans-serif}
 .dme .vrm{width:auto!important;height:auto!important;border-radius:3px!important;padding:4px 8px!important;font:500 11px var(--body)!important;color:rgba(110,60,40,.85)!important;background:transparent!important;text-decoration:underline;margin-left:6px}
 #encFaces{position:fixed;inset:0;pointer-events:none;z-index:2}#encFaces canvas{position:absolute;left:0;top:0;transform-origin:50% 50%;opacity:0;transition:opacity .35s;filter:drop-shadow(0 2px 4px rgba(40,30,15,.2))}#encFaces canvas.on{opacity:1}
 #mirrorMe{display:flex;align-items:center;gap:6px;margin-top:4px}#mirrorMe .vface{width:30px;height:30px}#mirrorMe .vface::after{border-width:1.6px}#mirrorMe span{font:600 13px var(--body);color:var(--ink);text-shadow:0 0 5px rgba(255,250,235,.95),0 0 2px #fff}
-#card .vhead{display:flex;align-items:center;gap:12px;margin:4px 0 2px}#card .vhead .vface{width:58px;height:58px}
+#card .vhead{display:flex;align-items:center;gap:12px;margin:4px 0 2px}#card .vfig{height:112px;width:auto;flex:none}#card .vhead .vface{width:58px;height:58px}
 /* ---------- touch / phone ---------- */
 @media (max-height:520px){#study .spaper{width:min(440px,100%,max(250px,calc(100vh - 70px)))}#study .sgrid{max-height:none}}
 @media (max-width:600px){#stars .sbody{flex-direction:column}#stars .sinfo{width:auto!important;max-height:30vh}#stars .scopewrap{min-height:300px}}
@@ -1880,13 +1880,13 @@ function headFace(f){f=cleanFace(f);if(!f)return null;const k=f.t==='gen'?'g'+f.
       im.ready=true;dollDirty=true;if(typeof paintDollCanvas==='function')paintDollCanvas()};src.src=f.d}
   if(FACE_HEAD.size>40)FACE_HEAD.clear();FACE_HEAD.set(k,im);return im}
 // your face sits inside the head loop of your own glyph figure
-function drawHeadFace(ctx,A,X,Y,sc,behind){if(!ME||!A.hole)return;const im=headFace(ME.face);if(!im||(!im.gen&&!im.ready))return;
+function drawHeadFace(ctx,A,X,Y,sc,behind,face=ME&&ME.face,ink=playerInkHex){if(!face||!A.hole)return;const im=headFace(face);if(!im||(!im.gen&&!im.ready))return;
   if(!!behind!==!!im.photo)return;
   const h=A.hole,cx=X(h.cx),cy=Y(h.cy),rw=h.w*sc/2,rh=h.h*sc/2,k=im.photo?1.3:1.04;ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rw*k,rh*k,0,0,7);ctx.clip();
-  if(im.gen)drawHeadFeatures(ctx,im.p,im.seed,cx,cy,rw,rh)
-  else if(im.photo){const S=Math.max(rw,rh)*2*k;ctx.drawImage(im,cx-S/2,cy-S/2,S,S)}else{const S=Math.min(rw*2,rh*2*1.45),o=Math.max(.8,S/70);im.tint=im.tint||{};let t=im.tint[playerInkHex];if(!t){t=document.createElement('canvas');t.width=im.width;t.height=im.height;const tx=t.getContext('2d');tx.drawImage(im,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=playerInkHex;tx.fillRect(0,0,t.width,t.height);im.tint[playerInkHex]=t}for(const [dx,dy] of [[0,0],[o,0],[-o,0],[0,o],[0,-o]])ctx.drawImage(t,cx-S/2+dx,cy-S/2+dy,S,S)}
+  if(im.gen)drawHeadFeatures(ctx,im.p,im.seed,cx,cy,rw,rh,ink)
+  else if(im.photo){const S=Math.max(rw,rh)*2*k;ctx.drawImage(im,cx-S/2,cy-S/2,S,S)}else{const S=Math.min(rw*2,rh*2*1.45),o=Math.max(.8,S/70);im.tint=im.tint||{};let t=im.tint[ink];if(!t){t=document.createElement('canvas');t.width=im.width;t.height=im.height;const tx=t.getContext('2d');tx.drawImage(im,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=ink;tx.fillRect(0,0,t.width,t.height);im.tint[ink]=t}for(const [dx,dy] of [[0,0],[o,0],[-o,0],[0,o],[0,-o]])ctx.drawImage(t,cx-S/2+dx,cy-S/2+dy,S,S)}
   ctx.restore()}
-function drawHeadFeatures(x,p,seed,cx,cy,rw,rh){const R=srand(seed^0x9e3779b9),j=a=>(R()-.5)*a,ink=playerInkHex;
+function drawHeadFeatures(x,p,seed,cx,cy,rw,rh,ink=playerInkHex){const R=srand(seed^0x9e3779b9),j=a=>(R()-.5)*a;
   const u=Math.min(rh,rw*.6),lw=Math.max(1.6,u*.17);x.lineCap='round';x.lineJoin='round';x.strokeStyle=ink;x.fillStyle=ink;
   const line=(pts,w=lw)=>{x.lineWidth=w;x.beginPath();pts.forEach(([a,b],i)=>{a+=j(u*.04);b+=j(u*.04);i?x.lineTo(a,b):x.moveTo(a,b)});x.stroke()};
   const curve=(f,n=10,w)=>{const q=[];for(let i=0;i<=n;i++)q.push(f(i/n));line(q,w)};
@@ -1918,6 +1918,15 @@ function drawHeadFeatures(x,p,seed,cx,cy,rw,rh){const R=srand(seed^0x9e3779b9),j
     case'grin':curve(t=>[cx-mw+t*mw*2,my-mh*.3+Math.sin(t*Math.PI)*mh]);line([[cx-mw*.75,my],[cx+mw*.75,my]],lw*.6);break;
     case'tiny':curve(t=>[cx-mw*.4+t*mw*.8,my+Math.sin(t*Math.PI)*mh*.5],6);break;
     default:curve(t=>[cx-mw+t*mw*2,my-mh*.4+Math.sin(t*Math.PI)*mh])}}
+const FIG=new Map();
+function figImg(base,face,ink){const f=cleanFace(face);if(!f)return'';const key=base+'|'+(f.t==='gen'?f.s:f.d.slice(-48))+'|'+ink;let u=FIG.get(key);
+  if(!u){const bi=tinted(base,ink),A=anatomy(base),hf=headFace(f);if(!bi||!A||!A.hole)return faceImg(f);
+    const y0=Math.max(0,A.top-6),y1=Math.min(A.H,A.armY+(A.armY-A.top)*.55),sc=220/(y1-y0),Wd=Math.ceil(A.W*sc),Hd=Math.ceil((y1-y0)*sc),c=document.createElement('canvas');c.width=Wd;c.height=Hd;
+    const x=c.getContext('2d'),X=v=>v*sc,Y=v=>(v-y0)*sc;
+    drawHeadFace(x,A,X,Y,sc,true,f,ink);x.drawImage(bi,0,-y0*sc,Wd,A.H*sc);drawHeadFace(x,A,X,Y,sc,false,f,ink);
+    const g=x.createLinearGradient(0,Hd*.7,0,Hd);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');x.globalCompositeOperation='destination-out';x.fillStyle=g;x.fillRect(0,Hd*.7,Wd,Hd*.3);u=c.toDataURL();
+    if(hf&&(hf.gen||hf.ready)){if(FIG.size>60)FIG.clear();FIG.set(key,u)}}
+  return`<img class="vfig" src="${u}" alt="">`}
 const faceImg=(f,cls='vface')=>{const u=faceURL(f);return u?`<span class="${cls}"><img src="${u}" alt=""></span>`:''};
 
 // ---- small hand-drawn icons ----
@@ -2435,7 +2444,7 @@ function villagerCard(v){const d=doingText(v),n=v.needs;
   const bar=(zh,en,x)=>`<span>${T(zh,en)}</span><i><b style="width:${Math.round(x*100)}%"></b></i>`;
   const acts=[['meeting',T('打招呼','Say hello'),W.enc.meeting],['eat_together',T('一起吃饭','Eat together'),W.enc.eat_together],['mimic',T('一起跳','Dance'),W.act.sing_dance],['companions',T('结伴走','Walk together'),W.enc.companions],['kick',T('互相踢','Kick about'),W.enc.kick],['discuss',T('商量','Talk it over'),W.enc.discuss],['hand',T('手拉手','Hand in hand'),W.enc.hand],['race',T('赛跑','Race'),W.enc.race],['gift',T('送东西','Give a present'),W.enc.gift],['lift',T('抬起来','Lift up'),W.enc.lift],['argument',T('吵一架','Argue'),W.enc.fight],['sit_close',T('坐在一起','Sit together'),W.enc.sit_close]];
   return `<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${T('村民','Villager')}</div>
-  ${v.vis?`<div class="vhead">${faceImg(v.vis.face)}<div class="zh" style="font-size:24px">${esc(v.name)}</div></div>`:`<div class="zh" style="font-size:24px">${esc(v.name)}</div>`}<div class="en">${T(`用「${esc(GN(v.base))}」字做的角色`,`Made from the glyph “${esc(GN(v.base))}”`)} (${v.base})</div>
+  ${v.vis?`<div class="vhead">${figImg(v.base,v.vis.face,v.inkH)}<div class="zh" style="font-size:24px">${esc(v.name)}</div></div>`:`<div class="zh" style="font-size:24px">${esc(v.name)}</div>`}<div class="en">${T(`用「${esc(GN(v.base))}」字做的角色`,`Made from the glyph “${esc(GN(v.base))}”`)} (${v.base})</div>
   <div class="doing"><img src="glyphs/${d.g}.png" alt=""><div><div class="px muted">${T('正在','Doing')}</div><div style="font-size:18px;font-weight:900">${esc(T(d.zh,d.en))}</div></div></div>
   <div class="needs">${bar('精力','Energy',n.energy)}${bar('饿','Hunger',n.hunger)}${bar('想找人','Social',n.social)}${bar('想玩','Fun',n.fun)}</div>
   <h4>${T('最近','Recently')}</h4><div style="font-size:13px">${v.hist.slice(-4).map(a=>esc(T((ACTIONS[a]||{}).zh||a,(ACTIONS[a]||{}).en||a))).join(' → ')||'—'}</div>
@@ -2465,7 +2474,7 @@ function openCard(o){cardAuto=!o.station;cardPoke();if(o.station){o.station==='o
     <p style="font-size:14px;line-height:1.6;margin:6px 0">${T('一个「火」字立在两个「柴」字上。','One “fire” glyph standing on two “firewood” glyphs.')}</p>
     <div class="parts">${o.parts.map(g=>`<button type="button" data-g="${g}"><img src="glyphs/${g}.png" alt="">${esc(GN(g))}</button>`).join('')}</div>
     <h4>${T('打跳','Circle dance')}</h4><div class="parts"><button type="button" data-dance="1"><img src="glyphs/${W.act.dance}.png" alt="">${dance.on?T('加入打跳','Join the dance'):T('开始打跳','Start the dance')}</button></div>`}
-  else if(o.isPlayer){const d=doingText(o);markSeen(d.g);html=`<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${T('你','You')}</div>${ME?`<div class="vhead">${faceImg(ME.face)}<div class="zh" style="font-size:24px">${esc(ME.name)}</div></div>`:''}`+glyphBlock(d.g)}
+  else if(o.isPlayer){const d=doingText(o);markSeen(d.g);html=`<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${T('你','You')}</div>${ME?`<div class="vhead">${figImg(player.base,ME.face,playerInkHex)}<div class="zh" style="font-size:24px">${esc(ME.name)}</div></div>`:''}`+glyphBlock(d.g)}
   else {const g=o.g;markSeen(g);html=`<button class="close" type="button" aria-label="Close">×</button><div class="px muted">${esc(ROLE_NOTE[o.role]||o.role||'')}</div>`+glyphBlock(g)}
   cardEl.innerHTML=html;cardEl.style.display='block'}
 cardEl.addEventListener('pointermove',cardPoke);
@@ -2561,7 +2570,7 @@ function updateEncFaces(){const want=new Map();
     const c=w.c,gy=Hs(c.x,c.z)+(c.y||0)+(c.lift||0),top=gy+c.h*(c.pose?(POSE_H[c.pose]||1):1)*.9,p=project([c.x,top,c.z]),q=project([c.x,top+.6,c.z]);
     if(!p||!q){el.style.display='none';continue}el.style.display='block';const d=clamp(Math.abs(p[1]-q[1])*1.25,30,84);
     el.style.width=el.style.height=d+'px';el.style.transform=`translate(${p[0]-d/2}px,${p[1]-d}px)`;el.classList.add('on')}}
-function hud(dt){updateEncFaces();
+function hud(dt){
   let best=null,bd=4.2;
   for(const v of villagers){const d=Math.hypot(v.x-player.x,v.z-player.z);if(d<3.2&&d<bd){bd=d;best=v}}
   if(!best)for(const o of objs){if(!o.pick||o.part||o.sky||o.far||o.x===undefined||o.role==='bird')continue;const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<bd){bd=d;best=o}}
@@ -2618,7 +2627,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;DT=
   W.act=Object.fromEntries(W.actions.map(a=>[a.key,a.id]));W.enc=Object.fromEntries(W.encounters.map(a=>[a.key,a.id]));
   const img=new Image();img.src='atlas.png';await img.decode();
   atlasTex=makeTex(img);buildHeight();groundTex=makeTex(paintGround());buildTerrain();buildWater();
-  buildWorld();moveObservatory();addLateStations();buildNightSky();COL=objs.filter(o=>o.collide&&!o.cart);for(const K of KITCHENS)COL.push({x:K.table.x,z:K.table.z,collide:1.3});spawnVillagers();
+  buildWorld();moveObservatory();addLateStations();buildNightSky();COL=objs.filter(o=>o.collide&&!o.cart);for(const K of KITCHENS)COL.push({x:K.table.x,z:K.table.z,collide:1.3});spawnVillagers();for(const [g] of BASES)gimg(g);
   if(location.hash==='#debug')window.__dw={startEnc:(t,a,b)=>startEnc(t,a,b),openCard:o=>openCard(o),villagers,get ME(){return ME},vcard:v=>villagerCard(v),openDress:()=>openDress(),openStars:()=>openStars(),openRecipes:()=>openRecipes(KITCHENS[0]),notes:()=>document.getElementById('btnNotes').click(),get downloads(){return downloads},get parts(){return parts},get WATERQ(){return WATERQ},Hs:(x,z)=>Hs(x,z),openStudy:()=>openStudy(),get ST_(){return ST_},openMusic:()=>openMusic(),get MUS(){return MUS},cam,outfit,openWar:()=>openWar(),get WAR(){return WAR},renderDress:()=>renderDress(),setTod:v=>{tod=v;skyTimer=0},openDress:()=>openDress(),openStars:()=>openStars(),player,items,villagers,objs,table,pot,KITCHENS,interaction,pickAt:(x,y)=>pickAt(x,y),onF,startDance,get fireBoost(){return fireBoost},get time(){return time},get log(){return LOG}};
   gl.uniform1i(U.tex,0);gl.activeTexture(gl.TEXTURE0);
   const tryDl=()=>{try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{})}catch(e){}};tryDl();setTimeout(tryDl,2500);setTimeout(()=>{if(!downloads&&!(window.claude&&window.claude.use))downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data),el=document.createElement('a');el.href=u;el.download=filename;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}},3000);
