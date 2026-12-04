@@ -1424,8 +1424,8 @@ function anatomy(g){if(ANAT[g])return ANAT[g];const im=gimg(g);if(!im.complete||
   const nr=rows[Math.min(H_-1,Math.round(neck+(armY-neck)*.35))];
   return ANAT[g]={hole,neckX:nr?(nr[0]+nr[1])/2:(hc?(hc[0]+hc[1])/2:W_/2),W:W_,H:H_,top,bot,headW,headCx:hc?(hc[0]+hc[1])/2:W_*R.hx,neck,armY,armL,armR,hipY,hipX:R.hx*W_,feet:feet.length>=2?[feet[0],feet[feet.length-1]]:[W_*.3,W_*.7]}}
 let DOLL_HW=0;const ROT={'P2762-2-02':Math.PI/2};
-const ADJ={'P2762-1-04':{s:2.1,dy:.3},'P2762-1-03':{dy:-.27},'P2764-2-05':{crop:[.3,1],cut:[[100,84,152,121]],ax:.46,s:.95,dy:-.17},
-  'P2762-2-01':{dy:-.35},'P2764-3-04':{s:1.42,dx:.22,dy:-.3},'P2764-1-03':{dy:.4},'P2762-2-02':{dx:-.02,s:1.22,dy:-.12},'P2764-3-03':{dx:-.02,s:1.22,dy:-.12}};
+const ADJ={'P2762-1-04':{s:2.1,dy:.4},'P2762-1-03':{dy:-.27},'P2764-2-05':{crop:[.3,1],cut:[[100,84,152,121]],ax:.46,s:.95,dy:-.17},
+  'P2762-2-01':{dy:-.35},'P2764-3-04':{s:1.42,dx:.22,dy:-.3},'P2764-1-03':{dy:.1},'P2762-2-02':{dx:-.02,s:1.22,dy:-.12},'P2764-3-03':{dx:-.02,s:1.22,dy:-.12}};
 function drawPiece(ctx,g,col,cx,y,w,h,mode='top',fill=false){const hw=DOLL_HW;const J=ADJ[g]||{};const t=tinted(g,col,J.crop,J.cut);if(!t)return;const rot=(ROT[g]||0)+(J.rot||0);cx+=(J.dx||0)*hw;y+=(J.dy||0)*hw;
   const q=Math.abs(Math.sin(ROT[g]||0))>.5;const tw=q?t.height:t.width,th=q?t.width:t.height;let sx,sy;if(fill){sx=w/tw;sy=h/th}else{let s;if(w&&h)s=Math.min(w/tw,h/th);else if(w)s=w/tw;else s=h/th;sx=sy=s}if(J.s){sx*=J.s;sy*=J.s}const W2=tw*sx,H2=th*sy;if(J.ax)cx-=(J.ax-.5)*W2;
   const y0=mode==='top'?y:mode==='bottom'?y-H2:y-H2/2;ctx.save();ctx.translate(cx,y0+H2/2);ctx.rotate(rot);ctx.globalAlpha=.95;const dw=q?H2:W2,dh=q?W2:H2;ctx.drawImage(t,-dw/2,-dh/2,dw,dh);ctx.restore()}
