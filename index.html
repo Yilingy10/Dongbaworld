@@ -580,7 +580,7 @@ function Hs(x,z){const {E,N,a}=HM;const fx=clamp(x+E,0,N-1.001),fz=clamp(z+E,0,N
 // ================= ground painting (watercolour collage) =================
 const GE=120;
 // canvas blur: iOS Safari ignores ctx.filter, so fall back to a downscale/upscale blur there
-const CANVAS_FILTER=(()=>{if(window.__NOFILTER)return false;try{const x=document.createElement('canvas').getContext('2d');x.filter='blur(2px)';return x.filter==='blur(2px)'}catch(e){return false}})();
+const CANVAS_FILTER=(()=>{if(window.__NOFILTER)return false;try{const c=document.createElement('canvas');c.width=c.height=11;const x=c.getContext('2d',{willReadFrequently:true});x.filter='blur(2px)';x.fillStyle='#000';x.fillRect(5,5,1,1);x.filter='none';return x.getImageData(2,5,1,1).data[3]>0}catch(e){return false}})();window.__CF=CANVAS_FILTER;
 function blurDraw(g,src,r,sx,sy,sw,sh){if(sw<1||sh<1)return;
   if(CANVAS_FILTER){g.filter=`blur(${r}px)`;g.drawImage(src,sx,sy,sw,sh,sx,sy,sw,sh);return}
   // gaussian-ish: pad, shrink in halving steps to ~r/1.6 per pixel, then smooth back up
