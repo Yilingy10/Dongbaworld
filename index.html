@@ -579,6 +579,16 @@ function Hs(x,z){const {E,N,a}=HM;const fx=clamp(x+E,0,N-1.001),fz=clamp(z+E,0,N
 
 // ================= ground painting (watercolour collage) =================
 const GE=120;
+// canvas blur: iOS Safari ignores ctx.filter, so fall back to a downscale/upscale blur there
+const CANVAS_FILTER=(()=>{if(window.__NOFILTER)return false;try{const x=document.createElement('canvas').getContext('2d');x.filter='blur(2px)';return x.filter==='blur(2px)'}catch(e){return false}})();
+function blurDraw(g,src,r,sx,sy,sw,sh){if(sw<1||sh<1)return;
+  if(CANVAS_FILTER){g.filter=`blur(${r}px)`;g.drawImage(src,sx,sy,sw,sh,sx,sy,sw,sh);return}
+  // gaussian-ish: pad, shrink in halving steps to ~r/1.6 per pixel, then smooth back up
+  const pad=Math.ceil(r*2.5)+2,k=Math.max(2,r/1.5);let cw=sw+pad*2,ch=sh+pad*2;
+  let cur=document.createElement('canvas');cur.width=cw;cur.height=ch;let cx=cur.getContext('2d');cx.drawImage(src,sx,sy,sw,sh,pad,pad,sw,sh);
+  let f=1;while(f*2<=k){const nw=Math.max(1,Math.round(cw/2)),nh=Math.max(1,Math.round(ch/2)),n=document.createElement('canvas');n.width=nw;n.height=nh;const nx=n.getContext('2d');nx.imageSmoothingEnabled=true;nx.imageSmoothingQuality='high';nx.drawImage(cur,0,0,cw,ch,0,0,nw,nh);cur=n;cw=nw;ch=nh;f*=2}
+  const rest=k/f;if(rest>1.05){const nw=Math.max(1,Math.round(cw/rest)),nh=Math.max(1,Math.round(ch/rest)),n=document.createElement('canvas');n.width=nw;n.height=nh;const nx=n.getContext('2d');nx.imageSmoothingEnabled=true;nx.imageSmoothingQuality='high';nx.drawImage(cur,0,0,cw,ch,0,0,nw,nh);cur=n;cw=nw;ch=nh}
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(cur,0,0,cw,ch,sx-pad,sy-pad,sw+pad*2,sh+pad*2)}
 function paintGround(reg){
   // watercolour ground: the same layout as before, repainted as loose washes with a light pencil sketch on top (own random stream)
   const SEED_AFTER=2349420792;let sd=424242;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},RR=(a,b)=>a+(b-a)*R(),PK=a=>a[Math.floor(R()*a.length)];
@@ -604,7 +614,7 @@ function paintGround(reg){
       if(rim){t.save();path(t,q);t.clip();t.lineJoin='round';t.lineWidth=RR(2.2,3.6)*Z;t.strokeStyle=hex2(dark(col,.78),rim*(k?.35:.7));path(t,q);t.stroke();t.restore()}}
     if(o.bloom!==false){let cx=0,cy=0,mx=0;for(const p of pts){cx+=p[0];cy+=p[1]}cx/=pts.length;cy/=pts.length;for(const p of pts)mx=Math.max(mx,Math.hypot(p[0]-cx,p[1]-cy));
       t.save();path(t,pts);t.clip();for(let k=0;k<2;k++){const r=mx*RR(.35,.6),bx=cx+RR(-.3,.3)*mx,by=cy+RR(-.3,.3)*mx,gr=t.createRadialGradient(bx,by,0,bx,by,r);gr.addColorStop(0,'rgba(255,253,240,.32)');gr.addColorStop(1,'rgba(255,253,240,0)');t.fillStyle=gr;t.fillRect(bx-r,by-r,2*r,2*r)}t.restore()}
-    g.save();if(soft)g.filter=`blur(${soft*Z}px)`;g.drawImage(T,x0,y0,bw,bh,x0,y0,bw,bh);g.restore()}
+    g.save();if(soft)blurDraw(g,T,soft*Z,x0,y0,bw,bh);else g.drawImage(T,x0,y0,bw,bh,x0,y0,bw,bh);g.restore()}
   // light, broken pencil line that never quite matches the wash
   function pencil(pts,closed=true,o={}){const col=o.col||'rgba(130,104,74,.22)',w=(o.w||1.3)*Z;g.save();g.lineCap=g.lineJoin='round';
     for(let pass=0;pass<(o.passes||2);pass++){const q=wob(pts.map(p=>[p[0]+RR(-.4,.4)*S,p[1]+RR(-.4,.4)*S]),.35*S);g.strokeStyle=col;g.lineWidth=pass?w*.6:w;g.globalAlpha=pass?.55:1;
@@ -626,7 +636,7 @@ function paintGround(reg){
    w.globalAlpha=.5;w.strokeStyle='#ffffff';w.lineWidth=.25*S;for(let k=0;k<10;k++){const a=R()*6.283,rr2=RR(.2,.7);const [lx,ly]=P(LAKE.x+Math.cos(a)*LAKE.rx*rr2,LAKE.z+Math.sin(a)*LAKE.rz*rr2);w.beginPath();w.moveTo(lx,ly);w.quadraticCurveTo(lx+RR(6,14),ly-RR(1,3),lx+RR(16,30),ly);w.stroke()}
    w.globalCompositeOperation='destination-out';w.globalAlpha=1;const [fx,fy]=P(...STREAM[0]),[nx,ny]=P(...STREAM[1]);const dx=nx-fx,dy=ny-fy,dl=Math.hypot(dx,dy);
    const gr=w.createLinearGradient(fx-dx/dl*4*S,fy-dy/dl*4*S,fx+dx/dl*9*S,fy+dy/dl*9*S);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');w.fillStyle=gr;w.fillRect(0,0,N,N);
-   g.save();g.filter=`blur(${1.2*Z}px)`;g.drawImage(W,0,0);g.restore()}
+   g.save();blurDraw(g,W,1.2*Z,0,0,W.width,W.height);g.restore()}
   // 3. paths: a warm yellow wash with a pooled rim, faded ends, a loose pencil edge
   const ends=[],bands=[];
   {const pl=document.createElement('canvas');pl.width=pl.height=N;const q=pl.getContext('2d');
@@ -642,7 +652,7 @@ function paintGround(reg){
     q.lineCap='round';q.strokeStyle='rgba(255,246,220,.45)';q.lineWidth=.5*S;q.beginPath();C.forEach((v,i)=>i?q.lineTo(...v):q.moveTo(...v));q.stroke();q.restore();
     ends.push(C[0],C[C.length-1])}
    q.globalCompositeOperation='destination-out';const [pcx,pcy]=P(0,0);for(const [x,y] of ends){if(Math.hypot(x-pcx,y-pcy)<16*S)continue;const r=6.5*S,gr=q.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.35,'rgba(0,0,0,.85)');gr.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr;q.fillRect(x-r,y-r,2*r,2*r)}
-   q.globalCompositeOperation='source-over';g.save();g.filter=`blur(${.8*Z}px)`;g.drawImage(pl,0,0);g.restore()}
+   q.globalCompositeOperation='source-over';g.save();blurDraw(g,pl,.8*Z,0,0,pl.width,pl.height);g.restore()}
   for(const [Lf,Rt] of bands){if(Lf.length>8){pencil(Lf.slice(4,-4),false,{w:.9,passes:1,col:'rgba(186,140,76,.18)'});pencil(Rt.slice(4,-4),false,{w:.9,passes:1,col:'rgba(186,140,76,.18)'})}}
   // 4. fields: wobbly washes, rows as loose brush strokes, flower dabs
   for(const p of PLOTS){const [x,z,w,h,a,kind]=p;const W2=w*S/2,H2=h*S/2,[ox,oy]=P(x,z),ca=Math.cos(a),sa=Math.sin(a),TR=(u,v)=>[ox+u*ca-v*sa,oy+u*sa+v*ca];
@@ -673,11 +683,11 @@ function paintGround(reg){
      q.moveTo(px,py);q.quadraticCurveTo(px+tilt*s2,py-s2*.6,px+tilt*s2*1.5,py-s2*1.25);q.stroke()}
    for(let i=0;i<900;i++){const x=RR(-110,110),z=RR(-110,110),col=PK(['#f6f1e4','#f6f1e4','#e8a8b8','#f0d070','#c8b0e0']),n=3+Math.floor(R()*3);if(offLimits(x,z))continue;const [px,py]=P(x,z);
      for(let d=0;d<n;d++){const fx=px+RR(-4,4)*Z,fy=py+RR(-4,4)*Z,r=RR(1.1,1.9)*Z;q.fillStyle=hex2(col,.26);q.beginPath();q.ellipse(fx,fy,r*1.15,r,R()*3,0,7);q.fill();q.fillStyle=hex2(col,.14);q.beginPath();q.arc(fx,fy,r*.5,0,7);q.fill()}}
-   g.save();g.filter=`blur(${.6*Z}px)`;g.drawImage(L,0,0);g.restore()}
+   g.save();blurDraw(g,L,.6*Z,0,0,L.width,L.height);g.restore()}
   // 7. snow on the high ground behind the village
   {const sc=document.createElement('canvas');sc.width=sc.height=N;const q2=sc.getContext('2d');
    for(let x=-120;x<=120;x+=2)for(let z=-130;z<=40;z+=2){const h=Hs(x,z);const k=clamp((h-5)/3,0,1)*(z<-40?1:clamp((Math.hypot(x,z)-95)/15,0,1));if(k<=0)continue;const [px,py]=P(x,z);q2.globalAlpha=Math.min(1,k*1.1);q2.fillStyle=k>.55?'#ffffff':'#e4edf2';q2.fillRect(px-1.2*S,py-1.2*S,2.4*S,2.4*S)}
-   g.save();g.filter=`blur(${12*Z}px)`;g.drawImage(sc,0,0);g.restore()}
+   g.save();blurDraw(g,sc,12*Z,0,0,sc.width,sc.height);g.restore()}
   if(!reg){const fade=18*S;for(const [x0,y0,x1,y1] of [[0,0,0,fade],[0,N,0,N-fade],[0,0,fade,0],[N,0,N-fade,0]]){const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,OUT);gr.addColorStop(1,OUT+'00');g.fillStyle=gr;g.fillRect(0,0,N,N)}}
   seed=SEED_AFTER;return c;
 }
