@@ -1455,17 +1455,34 @@ function anatomy(g){if(ANAT[g])return ANAT[g];const im=gimg(g);if(!im.complete||
   let hole=null;{const out=new Uint8Array(W_*H_),st=[];const op=i=>d[i*4+3]>60;
     for(let i=0;i<W_;i++){st.push(i,(H_-1)*W_+i)}for(let y=0;y<H_;y++){st.push(y*W_,y*W_+W_-1)}
     while(st.length){const i=st.pop();if(out[i]||op(i))continue;out[i]=1;const x=i%W_,y=(i/W_)|0;if(x>0)st.push(i-1);if(x<W_-1)st.push(i+1);if(y>0)st.push(i-W_);if(y<H_-1)st.push(i+W_)}
-    let n=0,sx=0,sy=0,x0=W_,x1=0,y0=H_,y1=0;const lim=Math.round(top+Hh*.4);
-    for(let y=top;y<lim;y++)for(let x=0;x<W_;x++){const i=y*W_+x;if(!out[i]&&!op(i)){n++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
-    if(n>20)hole={cx:sx/n,cy:sy/n,w:x1-x0+1,h:y1-y0+1}}
+    // each enclosed gap near the top is its own loop; a headdress loop can sit above the head, so the head is the lowest one
+    const lim=Math.round(top+Hh*.4),lab=new Int32Array(W_*H_),comps=[];
+    for(let y=top;y<lim;y++)for(let x=0;x<W_;x++){const i0=y*W_+x;if(out[i0]||op(i0)||lab[i0])continue;
+      const L=comps.length+1;let n=0,sx=0,sy=0,x0=W_,x1=0,y0=H_,y1=0;const q=[i0];lab[i0]=L;
+      while(q.length){const i=q.pop(),xx=i%W_,yy=(i/W_)|0;n++;sx+=xx;sy+=yy;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;
+        for(const j of [xx>0?i-1:-1,xx<W_-1?i+1:-1,yy>top?i-W_:-1,yy<lim-1?i+W_:-1])if(j>=0&&!lab[j]&&!out[j]&&!op(j)){lab[j]=L;q.push(j)}}
+      comps.push({n,cx:sx/n,cy:sy/n,w:x1-x0+1,h:y1-y0+1})}
+    const big=comps.filter(c=>c.n>20);if(big.length){const mx=Math.max(...big.map(c=>c.n));const ok=big.filter(c=>c.n>mx*.15);
+      const c=ok.reduce((a,b)=>b.cy>a.cy?b:a);hole={cx:c.cx,cy:c.cy,w:c.w,h:c.h,k:big.length}}}
   const nr=rows[Math.min(H_-1,Math.round(neck+(armY-neck)*.35))];
   return ANAT[g]={hole,neckX:nr?(nr[0]+nr[1])/2:(hc?(hc[0]+hc[1])/2:W_/2),W:W_,H:H_,top,bot,headW,headCx:hc?(hc[0]+hc[1])/2:W_*R.hx,neck,armY,armL,armR,hipY,hipX:R.hx*W_,feet:feet.length>=2?[feet[0],feet[feet.length-1]]:[W_*.3,W_*.7]}}
 let DOLL_HW=0;const ROT={'P2762-2-02':Math.PI/2};
 const ADJ={'P2762-1-04':{s:2.1,dy:.4},'P2762-1-03':{dy:-.27},'P2764-2-05':{crop:[.3,1],cut:[[100,84,152,121]],ax:.46,s:.95,dy:-.17},
   'P2762-2-01':{dy:-.35},'P2764-3-04':{s:1.42,dx:.22,dy:-.3},'P2764-1-03':{dy:.1},'P2762-2-02':{dx:-.02,s:1.22,dy:-.12},'P2764-3-03':{dx:-.02,s:1.22,dy:-.12}};
-function drawPiece(ctx,g,col,cx,y,w,h,mode='top',fill=false){const hw=DOLL_HW;const J=ADJ[g]||{};const t=tinted(g,col,J.crop,J.cut);if(!t)return;const rot=(ROT[g]||0)+(J.rot||0);cx+=(J.dx||0)*hw;y+=(J.dy||0)*hw;
+// a hat drawn as an outline is hollow; give it a solid paper silhouette so nothing behind shows through
+const HATFILL=new WeakMap();let HATFILL_COL=null;
+function solidOf(t){let c=HATFILL.get(t);if(c)return c;const w=t.width,h=t.height;if(!w||!h)return null;
+  const a=t.getContext?t.getContext('2d').getImageData(0,0,w,h).data:null;if(!a)return null;
+  const out=new Uint8Array(w*h),st=[];const ink=i=>a[i*4+3]>40;
+  for(let x=0;x<w;x++){st.push(x,(h-1)*w+x)}for(let y=0;y<h;y++){st.push(y*w,y*w+w-1)}
+  while(st.length){const i=st.pop();if(out[i]||ink(i))continue;out[i]=1;const x=i%w,y=(i/w)|0;if(x>0)st.push(i-1);if(x<w-1)st.push(i+1);if(y>0)st.push(i-w);if(y<h-1)st.push(i+w)}
+  c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h);
+  if(!HATFILL_COL){const v=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()||'#f5eedc';const m=document.createElement('canvas').getContext('2d');m.fillStyle=v;m.fillRect(0,0,1,1);HATFILL_COL=m.getImageData(0,0,1,1).data}
+  for(let i=0;i<w*h;i++){if(!out[i]){im.data[i*4]=HATFILL_COL[0];im.data[i*4+1]=HATFILL_COL[1];im.data[i*4+2]=HATFILL_COL[2];im.data[i*4+3]=255}}
+  x.putImageData(im,0,0);HATFILL.set(t,c);return c}
+function drawPiece(ctx,g,col,cx,y,w,h,mode='top',fill=false,solid=false){const hw=DOLL_HW;const J=ADJ[g]||{};const t=tinted(g,col,J.crop,J.cut);if(!t)return;const rot=(ROT[g]||0)+(J.rot||0);cx+=(J.dx||0)*hw;y+=(J.dy||0)*hw;
   const q=Math.abs(Math.sin(ROT[g]||0))>.5;const tw=q?t.height:t.width,th=q?t.width:t.height;let sx,sy;if(fill){sx=w/tw;sy=h/th}else{let s;if(w&&h)s=Math.min(w/tw,h/th);else if(w)s=w/tw;else s=h/th;sx=sy=s}if(J.s){sx*=J.s;sy*=J.s}const W2=tw*sx,H2=th*sy;if(J.ax)cx-=(J.ax-.5)*W2;
-  const y0=mode==='top'?y:mode==='bottom'?y-H2:y-H2/2;ctx.save();ctx.translate(cx,y0+H2/2);ctx.rotate(rot);ctx.globalAlpha=.95;const dw=q?H2:W2,dh=q?W2:H2;ctx.drawImage(t,-dw/2,-dh/2,dw,dh);ctx.restore()}
+  const y0=mode==='top'?y:mode==='bottom'?y-H2:y-H2/2;ctx.save();ctx.translate(cx,y0+H2/2);ctx.rotate(rot);const dw=q?H2:W2,dh=q?W2:H2;if(solid){const sc_=solidOf(t);if(sc_)ctx.drawImage(sc_,-dw/2,-dh/2,dw,dh)}ctx.globalAlpha=.95;ctx.drawImage(t,-dw/2,-dh/2,dw,dh);ctx.restore()}
 function drawDoll(ctx,cx,top,H,o={}){const base=o.base||player.base,dink=o.ink||playerInkHex,dface=o.face===undefined?(ME&&ME.face):o.face;const bi=tinted(base,dink),A=anatomy(base);if(!bi||!A)return false;
   const sc=H/A.H,bw=A.W*sc,bx=cx-bw/2,by=top;const X=v=>bx+v*sc,Y=v=>by+v*sc;
   const armSpan=(A.armR-A.armL)*sc,armC=X((A.armL+A.armR)/2),headW=A.headW*sc,headC=X(A.headCx);DOLL_HW=headW;
@@ -1477,7 +1494,7 @@ function drawDoll(ctx,cx,top,H,o={}){const base=o.base||player.base,dink=o.ink||
     if(g.bottom==='P2762-2-02'||g.bottom==='P2764-3-03'){const spread=(A.feet[1]-A.feet[0])*sc;const pw=Math.max(spread*1.08,headW*1.6);drawPiece(ctx,g.bottom,col.bottom,(X(A.feet[0])+X(A.feet[1]))/2,waist,pw,(footY-waist)*.94,'top',true)}
     else drawPiece(ctx,g.bottom,col.bottom,X(A.hipX),waist,armSpan*(g.bottom==='P2762-2-01'?.62:.7),(A.bot-A.hipY)*sc*.75,'top')}
   if(g.top&&g.top!=='P2762-1-02'){const arm=Y(A.armY);drawPiece(ctx,g.top,col.top,armC,arm-headW*.25,armSpan*.98,0,'top')}
-  if(g.hat){const hb=Y(A.top)+(A.neck-A.top)*sc*.45;drawPiece(ctx,g.hat,col.hat,headC,hb,headW*1.6,(A.neck-A.top)*sc*1.3,'bottom')}
+  if(g.hat){const hb=Y(A.top)+(A.neck-A.top)*sc*.45;drawPiece(ctx,g.hat,col.hat,headC,hb,headW*1.6,Math.min((A.neck-A.top)*1.3,A.headW*.6)*sc,'bottom',false,true)}
   if(g.feet)for(const f of A.feet)drawPiece(ctx,g.feet,col.feet,X(f),Y(A.bot)+headW*.08,headW*.95,headW*.6,'bottom');
   const e=g.extra;if(e){const arm=Y(A.armY);
     if(e==='P2753-1-04'){drawPiece(ctx,e,col.extra,X(A.armL)+headW*.18,arm,headW*.75,headW*.5,'mid');drawPiece(ctx,e,col.extra,X(A.armR)-headW*.18,arm,headW*.75,headW*.5,'mid')}
@@ -2060,7 +2077,11 @@ function assignVisitors(){const mine=ME&&ME.id;const pool=VISITORS.filter(p=>p.i
   for(const v of villagers)if(v.vis&&v.vis.look&&v.vis.look.ink){v.inkH0=v.inkH0||v.inkH;v.inkH=v.vis.look.ink}
   promptKey='~';renderLog()}
 async function loadVisitors(){if(!NET.on())return;
-  try{const rows=await NET.list();VISITORS=rows.map(r=>({id:String(r.id),name:String(r.name||'').slice(0,24),face:cleanFace(r.face),look:cleanLook(r.face),pinned:!!r.pinned})).filter(r=>r.name&&r.face);assignVisitors()}
+  try{const rows=await NET.list();VISITORS=rows.map(r=>({id:String(r.id),name:String(r.name||'').slice(0,24),face:cleanFace(r.face),look:cleanLook(r.face),pinned:!!r.pinned})).filter(r=>r.name&&r.face);assignVisitors();
+    // this browser is the source of truth for its own villager: if the shared copy is missing or out of date, upload it
+    if(ME&&ME.k){const mine=rows.find(r=>String(r.id)===ME.id);let same=false;
+      if(mine){try{const f=typeof mine.face==='string'?JSON.parse(mine.face):mine.face;const want=JSON.parse(JSON.stringify(Object.assign({},ME.face,packLook())));same=String(mine.name)===ME.name&&JSON.stringify(f)===JSON.stringify(want)}catch(e){}}
+      if(!same)NET.save(ME).catch(e=>console.warn('sync villager',e))}}
   catch(e){console.warn('shared villagers unavailable',e)}}
 
 // ================= 攻寨 war sandbox: every token, weapon, action and outcome is a dictionary glyph =================
